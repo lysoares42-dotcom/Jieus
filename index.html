@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -18,19 +19,28 @@ button{width:100%;padding:12px;background:#2563eb;color:white;border:none;border
 <p>Sistema Escolar - Entrar</p>
 <input id="email" type="email" placeholder="Teu email">
 <input id="pass" type="password" placeholder="Palavra-passe">
-<button onclick="login()">Entrar</button>
+<button id="btnEntrar">Entrar</button>
 <p id="msg"></p>
 <div id="painel" style="display:none">
 <h3>Painel Secretaria</h3>
-<p id="dados">A ligar ao Supabase...</p>
+<p id="dados">A ligar...</p>
 </div>
 </div>
 <script>
 const URL = "https://ppdvbuzygcuhryrtgtzv.supabase.co";
 const KEY = "sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
-const supabase = window.supabase.createClient(URL, KEY);
-async function login(){
+const client = window.supabase.createClient(URL, KEY);
+document.getElementById('btnEntrar').addEventListener('click', async function(){
+  document.getElementById('msg').innerText = "A tentar entrar...";
   const email=document.getElementById('email').value;
   const pass=document.getElementById('pass').value;
-  const {data,error}=await supabase.auth.signInWithPassword({email,password:pass});
-  if(error){document.get
+  const {data,error}=await client.auth.signInWithPassword({email,password:pass});
+  if(error){document.getElementById('msg').innerText="Erro: "+error.message;return;}
+  document.getElementById('msg').innerText="Entrou! "+email;
+  document.getElementById('painel').style.display='block';
+  const {count}=await client.from('alunos').select('*',{count:'exact',head:true});
+  document.getElementById('dados').innerText="Alunos registados: "+count;
+});
+</script>
+</body>
+</html>

@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JIEUS - Sistema Escolar</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 body{font-family:Arial;background:#0f172a;color:white;display:flex;justify-content:center;padding:20px}
 .card{background:white;color:#111;padding:20px;border-radius:12px;width:100%;max-width:380px}
@@ -23,24 +21,34 @@ button{width:100%;padding:12px;background:#2563eb;color:white;border:none;border
 <p id="msg"></p>
 <div id="painel" style="display:none">
 <h3>Painel Secretaria</h3>
-<p id="dados">A ligar...</p>
+<p id="dados"></p>
 </div>
 </div>
 <script>
 const URL = "https://ppdvbuzygcuhryrtgtzv.supabase.co";
 const KEY = "sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
-const client = window.supabase.createClient(URL, KEY);
 document.getElementById('btnEntrar').addEventListener('click', async function(){
   document.getElementById('msg').innerText = "A tentar entrar...";
   const email=document.getElementById('email').value;
   const pass=document.getElementById('pass').value;
-  const {data,error}=await client.auth.signInWithPassword({email,password:pass});
-  if(error){document.getElementById('msg').innerText="Erro: "+error.message;return;}
-  document.getElementById('msg').innerText="Entrou! "+email;
-  document.getElementById('painel').style.display='block';
-  const {count}=await client.from('alunos').select('*',{count:'exact',head:true});
-  document.getElementById('dados').innerText="Alunos registados: "+count;
+  try{
+    const res = await fetch(URL + "/auth/v1/token?grant_type=password", {
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},
+      body: JSON.stringify({email:email,password:pass})
+    });
+    const data = await res.json();
+    if(!res.ok){document.getElementById('msg').innerText="Erro: "+(data.msg||data.error_description||"falhou");return;}
+    document.getElementById('msg').innerText="Entrou! "+email;
+    document.getElementById('painel').style.display='block';
+    const res2 = await fetch(URL + "/rest/v1/alunos?select=id", {
+      headers:{"apikey":KEY,"Authorization":"Bearer "+data.access_token}
+    });
+    const alunos = await res2.json();
+    document.getElementById('dados').innerText="Ligação OK! Alunos encontrados: "+(alunos.length||0);
+  }catch(e){document.getElementById('msg').innerText="Erro de rede: "+e.message;}
 });
 </script>
 </body>
 </html>
+

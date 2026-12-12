@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JIEUS - Painel Secretaria</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@sb/sb-js@2"></script>
 <style>
 *{box-sizing:border-box} body{font-family:Arial,sans-serif;background:#f2f4f7;margin:0;padding:15px}
 .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -83,9 +83,9 @@ img{max-width:100%;border-radius:8px;margin-top:6px}
 </div>
 
 <script>
-const SUPABASE_URL = "https://ppdvbuzygcuhryrtgtzv.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SB_URL = "https://ppdvbuzygcuhryrtgtzv.sb.co";
+const SB_KEY = "sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
+const sb = window.sb.createClient(SUPABASE_URL, SB_KEY);
 
 async function login(){
   const email=document.getElementById('email').value;
@@ -94,7 +94,7 @@ async function login(){
   if(error){document.getElementById('loginMsg').innerHTML='<span class=err>'+error.message+'</span>';return;}
   mostrarApp(data.user.email);
 }
-async function logout(){await supabase.auth.signOut(); location.reload();}
+async function logout(){await sb.auth.signOut(); location.reload();}
 function mostrarApp(email){
   document.getElementById('loginBox').style.display='none';
   document.getElementById('userBox').style.display='block';
@@ -108,7 +108,7 @@ async function registarAluno(){
   const turma=document.getElementById('turma').value;
   const telefone=document.getElementById('telefone').value;
   if(!nome){alert('Escreve o nome');return;}
-  const {error}=await supabase.from('alunos').insert([{nome,turma,telefone}]);
+  const {error}=await sb.from('alunos').insert([{nome,turma,telefone}]);
   if(error){document.getElementById('msgAluno').innerHTML='<span class=err>'+error.message+'</span>';}
   else{document.getElementById('msgAluno').innerHTML='<span class=ok>Aluno registado!</span>'; carregarTudo();}
 }
@@ -123,17 +123,17 @@ async function pagar(){
   let comprovativo_url=null;
   if(file){
     const nomeFicheiro=Date.now()+'_'+file.name.replaceAll(' ','_');
-    const {error:upErr}=await supabase.storage.from('comprovativos').upload(nomeFicheiro,file);
+    const {error:upErr}=await sb.storage.from('comprovativos').upload(nomeFicheiro,file);
     if(upErr){document.getElementById('msgPag').innerHTML='<span class=err>Erro foto: '+upErr.message+'</span>';return;}
-    const {data}=supabase.storage.from('comprovativos').getPublicUrl(nomeFicheiro);
+    const {data}=sb.storage.from('comprovativos').getPublicUrl(nomeFicheiro);
     comprovativo_url=data.publicUrl;
   }
-  const {error}=await supabase.from('pagamentos').insert([{aluno_id,mes,metodo,valor,comprovativo_url}]);
+  const {error}=await sb.from('pagamentos').insert([{aluno_id,mes,metodo,valor,comprovativo_url}]);
   if(error){document.getElementById('msgPag').innerHTML='<span class=err>'+error.message+'</span>';}
   else{document.getElementById('msgPag').innerHTML='<span class=ok>Pagamento registado!</span>'; carregarTudo();}
 }
 async function carregarTudo(){
-  const {data:alunos}=await supabase.from('alunos').select('*').order('created_at',{ascending:false});
+  const {data:alunos}=await sb.from('alunos').select('*').order('created_at',{ascending:false});
   const {data:pag}=await supabase.from('pagamentos').select('*').order('created_at',{ascending:false});
   const sel=document.getElementById('selectAluno');
   sel.innerHTML='<option value="">Escolhe aluno</option>';
@@ -149,7 +149,7 @@ async function carregarTudo(){
   });
   document.getElementById('lista').innerHTML=html||'Sem alunos ainda.';
 }
-supabase.auth.getSession().then(({data})=>{
+sb.auth.getSession().then(({data})=>{
   if(data.session) mostrarApp(data.session.user.email);
   else document.getElementById('status').innerText='Faz login para continuar';
 });

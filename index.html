@@ -8,7 +8,7 @@
 <h3>Adicionar Novo Aluno</h3><input id="nome" placeholder="Nome completo"><input id="turma" placeholder="Turma ex: 10A"><input id="numero" placeholder="Número"><input id="emailAluno" placeholder="Email do aluno"><button onclick="addAluno()">Adicionar Aluno</button><p id="addMsg"></p>
 <h3>Lista de Alunos</h3><div id="lista"></div><button onclick="logout()" style="background:#888;margin-top:15px">Sair</button></div>
 <script>
-const SUPABASE_URL="https://yqcykqjfwltdxjwgbgqt.supabase.co";
+const SUPABASE_URL="https://ppdvbuzygcuhryrtgtzv.supabase.co;
 const SUPABASE_KEY="sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 async function login(){const e=document.getElementById('email').value,p=document.getElementById('pass').value;const{error}=await sb.auth.signInWithPassword({email:e,password:p});if(error){document.getElementById('loginMsg').innerText="Erro: "+error.message}else{showApp()}}

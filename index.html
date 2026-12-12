@@ -1,54 +1,20 @@
 <!DOCTYPE html>
-<html lang="pt">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JIEUS - Sistema Escolar</title>
-<style>
-body{font-family:Arial;background:#0f172a;color:white;display:flex;justify-content:center;padding:20px}
-.card{background:white;color:#111;padding:20px;border-radius:12px;width:100%;max-width:380px}
-input{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px}
-button{width:100%;padding:12px;background:#2563eb;color:white;border:none;border-radius:8px;font-weight:bold}
-</style>
-</head>
-<body>
-<div class="card">
-<h2>🎓 JIEUS</h2>
-<p>Sistema Escolar - Entrar</p>
-<input id="email" type="email" placeholder="Teu email">
-<input id="pass" type="password" placeholder="Palavra-passe">
-<button id="btnEntrar">Entrar</button>
-<p id="msg"></p>
-<div id="painel" style="display:none">
-<h3>Painel Secretaria</h3>
-<p id="dados"></p>
-</div>
-</div>
+<html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JIEUS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>body{font-family:Arial;background:#f4f6f8;margin:0}header{background:#1a3a5f;color:#fff;padding:20px;text-align:center}.box{max-width:600px;margin:20px auto;background:#fff;padding:20px;border-radius:10px}input,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:6px;box-sizing:border-box}button{width:100%;padding:12px;background:#1a3a5f;color:#fff;border:0;border-radius:6px;font-weight:bold}.card{background:#eef2f7;padding:12px;border-radius:8px;margin-top:8px}</style></head>
+<body><header><h1>JIEUS</h1><p>Gestão Escolar</p></header>
+<div class="box" id="loginBox"><h3>Entrar</h3><input id="email" placeholder="Email"><input id="pass" type="password" placeholder="Palavra-passe"><button onclick="login()">Entrar</button><p id="loginMsg"></p></div>
+<div class="box" id="app" style="display:none"><h3>Painel Secretaria</h3><p id="status">Ligação...</p><p id="total"></p>
+<h3>Adicionar Novo Aluno</h3><input id="nome" placeholder="Nome completo"><input id="turma" placeholder="Turma ex: 10A"><input id="numero" placeholder="Número"><input id="emailAluno" placeholder="Email do aluno"><button onclick="addAluno()">Adicionar Aluno</button><p id="addMsg"></p>
+<h3>Lista de Alunos</h3><div id="lista"></div><button onclick="logout()" style="background:#888;margin-top:15px">Sair</button></div>
 <script>
-const URL = "https://ppdvbuzygcuhryrtgtzv.supabase.co";
-const KEY = "sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
-document.getElementById('btnEntrar').addEventListener('click', async function(){
-  document.getElementById('msg').innerText = "A tentar entrar...";
-  const email=document.getElementById('email').value;
-  const pass=document.getElementById('pass').value;
-  try{
-    const res = await fetch(URL + "/auth/v1/token?grant_type=password", {
-      method:"POST",
-      headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},
-      body: JSON.stringify({email:email,password:pass})
-    });
-    const data = await res.json();
-    if(!res.ok){document.getElementById('msg').innerText="Erro: "+(data.msg||data.error_description||"falhou");return;}
-    document.getElementById('msg').innerText="Entrou! "+email;
-    document.getElementById('painel').style.display='block';
-    const res2 = await fetch(URL + "/rest/v1/alunos?select=id", {
-      headers:{"apikey":KEY,"Authorization":"Bearer "+data.access_token}
-    });
-    const alunos = await res2.json();
-    document.getElementById('dados').innerText="Ligação OK! Alunos encontrados: "+(alunos.length||0);
-  }catch(e){document.getElementById('msg').innerText="Erro de rede: "+e.message;}
-});
-</script>
-</body>
-</html>
-
+const SUPABASE_URL="https://yqcykqjfwltdxjwgbgqt.supabase.co";
+const SUPABASE_KEY="sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+async function login(){const e=document.getElementById('email').value,p=document.getElementById('pass').value;const{error}=await sb.auth.signInWithPassword({email:e,password:p});if(error){document.getElementById('loginMsg').innerText="Erro: "+error.message}else{showApp()}}
+async function showApp(){document.getElementById('loginBox').style.display='none';document.getElementById('app').style.display='block';loadAlunos()}
+async function loadAlunos(){const{data,error}=await sb.from('alunos').select('*').order('created_at',{ascending:false});if(error){document.getElementById('status').innerText="Ligação: Erro: "+error.message;return}document.getElementById('status').innerText="Ligação: OK!";document.getElementById('total').innerText="Alunos encontrados: "+data.length;document.getElementById('lista').innerHTML=data.map(a=>`<div class="card"><b>${a.nome||''}</b><br>Turma: ${a.turma||''} | Nº: ${a.numero||''}<br>${a.email||''}</div>`).join('')||"<p>Nenhum aluno ainda.</p>"}
+async function addAluno(){const nome=document.getElementById('nome').value,turma=document.getElementById('turma').value,numero=document.getElementById('numero').value,email=document.getElementById('emailAluno').value;if(!nome){document.getElementById('addMsg').innerText="Escreve o nome!";return}const{error}=await sb.from('alunos').insert([{nome,turma,numero,email}]);if(error){document.getElementById('addMsg').innerText="Erro: "+error.message}else{document.getElementById('addMsg').innerText="Aluno adicionado!";loadAlunos()}}
+async function logout(){await sb.auth.signOut();location.reload()}
+sb.auth.getSession().then(({data})=>{if(data.session) showApp()});
+</script></body></html>

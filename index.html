@@ -155,7 +155,7 @@ img{max-width:100%;border-radius:8px}
 // Coloca aqui a chave PUBLICÁVEL do teu projeto Sb.
 const SB_KEY = "sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
 
-const sb = window.supabase.createClient(
+const sb = window.sb.createClient(
 SB_URL,
 SB_KEY
 );
@@ -193,7 +193,7 @@ async function login(){
 
  el("loginMsg").innerText="A verificar acesso...";
 
- const {data,error}=await supabase.auth.signInWithPassword({
+ const {data,error}=await sb.auth.signInWithPassword({
   email,password
  });
 
@@ -206,7 +206,7 @@ async function login(){
 }
 
 async function logout(){
- await supabase.auth.signOut();
+ await sb.auth.signOut();
  location.reload();
 }
 
@@ -228,7 +228,7 @@ async function registarAluno(){
   mensagem("msgAluno","Preenche o nome e a classe.","err");
   return;
  }
-  const {error}=await supabase
+  const {error}=await sb
  .from("alunos")
  .insert([{nome,turma,telefone}]);
 

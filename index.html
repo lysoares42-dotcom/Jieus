@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JIEUS - Sistema Escolar</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@sb/sb-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -149,15 +149,13 @@ img{max-width:100%;border-radius:8px}
 </div>
 
 <script>
-  const SB_URL =
-"https://ppdvbuzygcuhryrtgtzv.sb.co";
+const SUPABASE_URL =
+"https://ppdvbuzygcuhryrtgtzv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
 
-// Coloca aqui a chave PUBLICÁVEL do teu projeto Sb.
-const SB_KEY = "sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
-
-const sb = window.sb.createClient(
-SB_URL,
-SB_KEY
+const supabase = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
 let alunos = [];
@@ -193,7 +191,7 @@ async function login(){
 
  el("loginMsg").innerText="A verificar acesso...";
 
- const {data,error}=await sb.auth.signInWithPassword({
+ const {data,error}=await supabase.auth.signInWithPassword({
   email,password
  });
 
@@ -206,7 +204,7 @@ async function login(){
 }
 
 async function logout(){
- await sb.auth.signOut();
+ await supabase.auth.signOut();
  location.reload();
 }
 
@@ -228,9 +226,10 @@ async function registarAluno(){
   mensagem("msgAluno","Preenche o nome e a classe.","err");
   return;
  }
-  const {error}=await sb
- .from("alunos")
- .insert([{nome,turma,telefone}]);
+
+ const {error}=await supabase
+  .from("alunos")
+  .insert([{nome,turma,telefone}]);
 
  if(error){
   mensagem("msgAluno",error.message,"err");
@@ -271,7 +270,7 @@ async function pagar(){
     .replace(/[^a-zA-Z0-9]/g,"");
   const caminho=crypto.randomUUID()+"."+extensao;
 
-  const {error:uploadError}=await sb.storage
+  const {error:uploadError}=await supabase.storage
    .from("comprovativos")
    .upload(caminho,file,{contentType:file.type});
 
@@ -280,11 +279,10 @@ async function pagar(){
    return;
   }
 
-  // Guardamos o caminho, não um endereço público.
   comprovativo_url=caminho;
  }
 
- const {error}=await sb.from("pagamentos").insert([{
+ const {error}=await supabase.from("pagamentos").insert([{
   aluno_id,
   mes,
   metodo,
@@ -306,7 +304,8 @@ async function pagar(){
 
 async function carregarTudo(){
  el("lista").innerText="A carregar dados...";
-  const {data:a,error:errorA}=await sb
+
+ const {data:a, error:errorA}=await supabase
   .from("alunos")
   .select("*")
   .order("created_at",{ascending:false});
@@ -316,7 +315,7 @@ async function carregarTudo(){
   return;
  }
 
- const {data:p,error:errorP}=await sb
+ const {data:p, error:errorP}=await supabase
   .from("pagamentos")
   .select("*")
   .order("created_at",{ascending:false});
@@ -379,8 +378,9 @@ async function mostrarLista(){
      ${escapar(p.metodo)}<br>
      ${Number(p.valor).toLocaleString("pt-MZ")} MT
    `;
-if(p.comprovativo_url){
-    const {data,error}=await sb.storage
+
+   if(p.comprovativo_url){
+    const {data,error}=await supabase.storage
      .from("comprovativos")
      .createSignedUrl(p.comprovativo_url,300);
 
@@ -403,7 +403,7 @@ if(p.comprovativo_url){
  el("lista").innerHTML=html||"Não foram encontrados alunos.";
 }
 
-sb.auth.onAuthStateChange((event,session)=>{
+supabase.auth.onAuthStateChange((event,session)=>{
  if(session){
   mostrarApp(session.user);
  }else{

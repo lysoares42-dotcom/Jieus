@@ -318,7 +318,7 @@ async function carregarTudo(){
  const {data:p, error:errorP}=await supabase
   .from("pagamentos")
   .select("*")
-  .order("created_at",{ascending:false});
+  .order("criado_em",{ascending:false});
 
  if(errorP){
   el("lista").innerHTML='<p class="err">'+escapar(errorP.message)+'</p>';

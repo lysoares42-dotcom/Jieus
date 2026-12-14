@@ -1,81 +1,149 @@
+HTML
 
 <!DOCTYPE html>
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JIEUS - Painel Secretaria</title>
-<script src="https://cdn.jsdelivr.net/npm/@sb/sb-js@2"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JIEUS - Sistema Escolar</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box} body{font-family:Arial,sans-serif;background:#f2f4f7;margin:0;padding:15px}
-.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-h1{color:#0b5ed7;margin:0 0 5px} h2{margin:0 0 10px;font-size:18px}
-input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ddd;font-size:15px}
-button{background:#0b5ed7;color:#fff;border:0;font-weight:bold;cursor:pointer}
-button.green{background:#198754} button.gray{background:#6c757d}
+*{box-sizing:border-box}
+body{
+ font-family:Arial,sans-serif;
+ background:#f1f3f9;
+ margin:0;padding:15px;color:#222
+}
+.card{
+ background:white;border-radius:14px;
+ padding:18px;margin-bottom:16px;
+ box-shadow:0 3px 12px #00000012
+}
+h1{color:#1459c7;margin:0 0 8px}
+h2{font-size:18px;color:#283b70}
+input,select,button{
+ width:100%;padding:13px;margin:7px 0;
+ border-radius:9px;border:1px solid #ddd;
+ font-size:15px
+}
+button{
+ background:#1459c7;color:white;
+ border:0;font-weight:bold
+}
+button.green{background:#16834b}
+button.gray{background:#687386}
 label{font-size:13px;font-weight:bold}
-.aluno{border:1px solid #eee;border-radius:10px;padding:10px;margin:8px 0}
-.small{font-size:12px;color:#666} .ok{color:green;font-weight:bold} .err{color:red;font-weight:bold}
-img{max-width:100%;border-radius:8px;margin-top:6px}
+.small{font-size:12px;color:#777}
+.ok{color:green;font-weight:bold}
+.err{color:#d00;font-weight:bold}
+.aluno{
+ border:1px solid #e4e7ef;
+ padding:12px;border-radius:10px;margin:10px 0
+}
+.pagamento{
+ background:#f5f7fc;padding:10px;
+ border-radius:8px;margin-top:8px
+}
+.hidden{display:none!important}
+img{max-width:100%;border-radius:8px}
+.topo{border-left:5px solid #1459c7}
 </style>
 </head>
+
 <body>
 
-<div class="card">
+<div class="card topo">
 <h1>JIEUS</h1>
-<div id="status" class="small">A ligar...</div>
+<p class="small">Sistema Interno de Gestão Escolar</p>
+
+<div id="status">A ligar ao sistema...</div>
+
 <div id="loginBox">
-<input id="email" type="email" placeholder="Email">
-<input id="senha" type="password" placeholder="Senha">
+<h2>Acesso à plataforma</h2>
+<input id="email" type="email" placeholder="Email" autocomplete="username">
+<input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
 <button onclick="login()">Entrar</button>
 <div id="loginMsg"></div>
 </div>
-<div id="userBox" style="display:none">
-<b id="userEmail"></b><br>
-<button class="gray" onclick="logout()">Sair</button>
+
+<div id="userBox" class="hidden">
+<p id="userEmail"></p>
+<button class="gray" onclick="logout()">Terminar sessão</button>
 </div>
 </div>
 
-<div id="app" style="display:none">
+<div id="app" class="hidden">
+
+<div class="card">
+<h2>Painel da Secretaria</h2>
+<p class="small">Bem-vindo ao sistema JIEUS.</p>
+<div id="resumo"></div>
+</div>
 
 <div class="card">
 <h2>1. Registar Aluno</h2>
+<label>Nome completo</label>
 <input id="nome" placeholder="Nome completo do aluno">
-<input id="turma" placeholder="Turma / Classe - ex: 10ª A">
-<input id="telefone" placeholder="Telefone / Encarregado">
+
+<label>Classe / Turma</label>
+<input id="turma" placeholder="Ex.: 1ª Classe">
+
+<label>Contacto do encarregado</label>
+<input id="telefone" type="tel" placeholder="Número de telefone">
+
 <button class="green" onclick="registarAluno()">Registar Aluno</button>
 <div id="msgAluno"></div>
 </div>
 
 <div class="card">
-<h2>2. Registar Pagamento + Comprovativo</h2>
-<label>Aluno</label>
-<select id="selectAluno"><option value="">A carregar alunos...</option></select>
+<h2>2. Registar Pagamento</h2>
+
+<label>Selecionar aluno</label>
+<select id="selectAluno">
+<option value="">A carregar...</option>
+</select>
+
 <label>Mês</label>
 <select id="mes">
-<option>Janeiro</option><option>Fevereiro</option><option>Março</option>
-<option>Abril</option><option>Maio</option><option>Junho</option>
-<option>Julho</option><option>Agosto</option><option>Setembro</option>
-<option>Outubro</option><option>Novembro</option><option>Dezembro</option>
+<option>Janeiro</option>
+<option>Fevereiro</option>
+<option>Março</option>
+<option>Abril</option>
+<option>Maio</option>
+<option>Junho</option>
+<option>Julho</option>
+<option>Agosto</option>
+<option>Setembro</option>
+<option>Outubro</option>
+<option>Novembro</option>
+<option>Dezembro</option>
 </select>
-<label>Método</label>
+
+<label>Método de pagamento</label>
 <select id="metodo">
-<option>Transferência BIM</option>
-<option>Depósito BIM</option>
 <option>M-Pesa</option>
 <option>e-Mola</option>
+<option>Transferência BIM</option>
+<option>Depósito BIM</option>
 <option>Dinheiro</option>
 <option>POS</option>
 </select>
-<input id="valor" type="number" placeholder="Valor - ex: 1500">
-<label>Foto do Comprovativo</label>
+
+<label>Valor em meticais</label>
+<input id="valor" type="number" min="0.01" step="0.01" placeholder="Ex.: 3045">
+
+<label>Comprovativo (fotografia)</label>
 <input id="ficheiro" type="file" accept="image/*">
-<button class="green" onclick="pagar()">Registar Pagamento</button>
+
+<button class="green" onclick="pagar()">Guardar Pagamento</button>
 <div id="msgPag"></div>
 </div>
 
 <div class="card">
 <h2>3. Alunos e Pagamentos</h2>
+<input id="pesquisa" placeholder="Pesquisar aluno..." oninput="mostrarLista()">
 <button onclick="carregarTudo()">Atualizar Lista</button>
 <div id="lista"></div>
 </div>
@@ -83,76 +151,271 @@ img{max-width:100%;border-radius:8px;margin-top:6px}
 </div>
 
 <script>
-const SB_URL = "https://ppdvbuzygcuhryrtgtzv.sb.co";
-const SB_KEY = "sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
-const sb = window.sb.createClient(SUPABASE_URL, SB_KEY);
+  const SUPABASE_URL =
+"https://ppdvbuzygcuhryrtgtzv.supabase.co";
+
+// Coloca aqui a chave PUBLICÁVEL do teu projeto Supabase.
+const SUPABASE_KEY = "sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
+
+const supabase = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let alunos = [];
+let pagamentos = [];
+
+function el(id){
+ return document.getElementById(id);
+}
+
+function escapar(valor){
+ return String(valor ?? "").replace(/[&<>"']/g, c => ({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ }[c]));
+}
+
+function mensagem(id,texto,tipo){
+ el(id).innerHTML =
+ '<p class="'+tipo+'">'+escapar(texto)+'</p>';
+}
 
 async function login(){
-  const email=document.getElementById('email').value;
-  const password=document.getElementById('senha').value;
-  const {data,error}=await supabase.auth.signInWithPassword({email,password});
-  if(error){document.getElementById('loginMsg').innerHTML='<span class=err>'+error.message+'</span>';return;}
-  mostrarApp(data.user.email);
+ const email=el("email").value.trim();
+ const password=el("senha").value;
+
+ if(!email || !password){
+  mensagem("loginMsg","Preenche o email e a senha.","err");
+  return;
+ }
+
+ el("loginMsg").innerText="A verificar acesso...";
+
+ const {data,error}=await supabase.auth.signInWithPassword({
+  email,password
+ });
+
+ if(error){
+  mensagem("loginMsg",error.message,"err");
+  return;
+ }
+
+ mostrarApp(data.user);
 }
-async function logout(){await sb.auth.signOut(); location.reload();}
-function mostrarApp(email){
-  document.getElementById('loginBox').style.display='none';
-  document.getElementById('userBox').style.display='block';
-  document.getElementById('userEmail').innerText='Entrou! '+email;
-  document.getElementById('app').style.display='block';
-  document.getElementById('status').innerHTML='<span class=ok>Ligação OK!</span>';
-  carregarTudo();
+
+async function logout(){
+ await supabase.auth.signOut();
+ location.reload();
 }
+
+function mostrarApp(user){
+ el("loginBox").classList.add("hidden");
+ el("userBox").classList.remove("hidden");
+ el("app").classList.remove("hidden");
+ el("userEmail").innerText="Utilizador: "+user.email;
+ el("status").innerHTML='<span class="ok">Ligação estabelecida</span>';
+ carregarTudo();
+}
+
 async function registarAluno(){
-  const nome=document.getElementById('nome').value;
-  const turma=document.getElementById('turma').value;
-  const telefone=document.getElementById('telefone').value;
-  if(!nome){alert('Escreve o nome');return;}
-  const {error}=await sb.from('alunos').insert([{nome,turma,telefone}]);
-  if(error){document.getElementById('msgAluno').innerHTML='<span class=err>'+error.message+'</span>';}
-  else{document.getElementById('msgAluno').innerHTML='<span class=ok>Aluno registado!</span>'; carregarTudo();}
+ const nome=el("nome").value.trim();
+ const turma=el("turma").value.trim();
+ const telefone=el("telefone").value.trim();
+
+ if(!nome || !turma){
+  mensagem("msgAluno","Preenche o nome e a classe.","err");
+  return;
+ }
+  const {error}=await supabase
+ .from("alunos")
+ .insert([{nome,turma,telefone}]);
+
+ if(error){
+  mensagem("msgAluno",error.message,"err");
+  return;
+ }
+
+ el("nome").value="";
+ el("turma").value="";
+ el("telefone").value="";
+
+ mensagem("msgAluno","Aluno registado com sucesso!","ok");
+ await carregarTudo();
 }
+
 async function pagar(){
-  const aluno_id=document.getElementById('selectAluno').value;
-  const mes=document.getElementById('mes').value;
-  const metodo=document.getElementById('metodo').value;
-  const valor=document.getElementById('valor').value;
-  const file=document.getElementById('ficheiro').files[0];
-  if(!aluno_id||!valor){alert('Escolhe aluno e valor');return;}
-  document.getElementById('msgPag').innerText='A enviar...';
-  let comprovativo_url=null;
-  if(file){
-    const nomeFicheiro=Date.now()+'_'+file.name.replaceAll(' ','_');
-    const {error:upErr}=await sb.storage.from('comprovativos').upload(nomeFicheiro,file);
-    if(upErr){document.getElementById('msgPag').innerHTML='<span class=err>Erro foto: '+upErr.message+'</span>';return;}
-    const {data}=sb.storage.from('comprovativos').getPublicUrl(nomeFicheiro);
-    comprovativo_url=data.publicUrl;
+ const aluno_id=el("selectAluno").value;
+ const mes=el("mes").value;
+ const metodo=el("metodo").value;
+ const valor=Number(el("valor").value);
+ const file=el("ficheiro").files[0];
+
+ if(!aluno_id || !Number.isFinite(valor) || valor<=0){
+  mensagem("msgPag","Seleciona o aluno e indica um valor válido.","err");
+  return;
+ }
+
+ if(file && (!file.type.startsWith("image/") || file.size>5*1024*1024)){
+  mensagem("msgPag","Escolhe uma imagem com tamanho máximo de 5 MB.","err");
+  return;
+ }
+
+ el("msgPag").innerText="A guardar pagamento...";
+
+ let comprovativo_url=null;
+
+ if(file){
+  const extensao=(file.name.split(".").pop()||"jpg")
+    .replace(/[^a-zA-Z0-9]/g,"");
+  const caminho=crypto.randomUUID()+"."+extensao;
+
+  const {error:uploadError}=await supabase.storage
+   .from("comprovativos")
+   .upload(caminho,file,{contentType:file.type});
+
+  if(uploadError){
+   mensagem("msgPag","Erro ao enviar fotografia: "+uploadError.message,"err");
+   return;
   }
-  const {error}=await sb.from('pagamentos').insert([{aluno_id,mes,metodo,valor,comprovativo_url}]);
-  if(error){document.getElementById('msgPag').innerHTML='<span class=err>'+error.message+'</span>';}
-  else{document.getElementById('msgPag').innerHTML='<span class=ok>Pagamento registado!</span>'; carregarTudo();}
+
+  // Guardamos o caminho, não um endereço público.
+  comprovativo_url=caminho;
+ }
+
+ const {error}=await supabase.from("pagamentos").insert([{
+  aluno_id,
+  mes,
+  metodo,
+  valor,
+  comprovativo_url
+ }]);
+
+ if(error){
+  mensagem("msgPag","Erro ao guardar: "+error.message,"err");
+  return;
+ }
+
+ el("valor").value="";
+ el("ficheiro").value="";
+
+ mensagem("msgPag","Pagamento registado com sucesso!","ok");
+ await carregarTudo();
 }
+
 async function carregarTudo(){
-  const {data:alunos}=await sb.from('alunos').select('*').order('created_at',{ascending:false});
-  const {data:pag}=await supabase.from('pagamentos').select('*').order('created_at',{ascending:false});
-  const sel=document.getElementById('selectAluno');
-  sel.innerHTML='<option value="">Escolhe aluno</option>';
-  (alunos||[]).forEach(a=>{sel.innerHTML+=`<option value="${a.id}">${a.nome} - ${a.turma||''}</option>`});
-  let html=`<p class=small>Alunos: ${(alunos||[]).length} | Pagamentos: ${(pag||[]).length}</p>`;
-  (alunos||[]).forEach(a=>{
-    html+=`<div class=aluno><b>${a.nome}</b><br><span class=small>${a.turma||''} | ${a.telefone||''}</span>`;
-    (pag||[]).filter(p=>p.aluno_id==a.id).forEach(p=>{
-      html+=`<hr><span class=small>${p.mes} - ${p.metodo} - ${p.valor} MZN</span>`;
-      if(p.comprovativo_url) html+=`<br><a href="${p.comprovativo_url}" target="_blank">Ver comprovativo</a><br><img src="${p.comprovativo_url}">`;
-    });
-    html+=`</div>`;
-  });
-  document.getElementById('lista').innerHTML=html||'Sem alunos ainda.';
+ el("lista").innerText="A carregar dados...";
+  const {data:a,error:errorA}=await supabase
+  .from("alunos")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(errorA){
+  el("lista").innerHTML='<p class="err">'+escapar(errorA.message)+'</p>';
+  return;
+ }
+
+ const {data:p,error:errorP}=await supabase
+  .from("pagamentos")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(errorP){
+  el("lista").innerHTML='<p class="err">'+escapar(errorP.message)+'</p>';
+  return;
+ }
+
+ alunos=a||[];
+ pagamentos=p||[];
+
+ const select=el("selectAluno");
+ select.innerHTML='<option value="">Escolhe o aluno</option>';
+
+ alunos.forEach(aluno=>{
+  const option=document.createElement("option");
+  option.value=aluno.id;
+  option.textContent=aluno.nome+" - "+(aluno.turma||"");
+  select.appendChild(option);
+ });
+
+ el("resumo").innerHTML=
+  "<b>Alunos registados:</b> "+alunos.length+
+  "<br><b>Pagamentos registados:</b> "+pagamentos.length;
+
+ mostrarLista();
 }
-sb.auth.getSession().then(({data})=>{
-  if(data.session) mostrarApp(data.session.user.email);
-  else document.getElementById('status').innerText='Faz login para continuar';
+
+async function mostrarLista(){
+ const termo=(el("pesquisa").value||"").toLowerCase();
+ let html="";
+
+ const filtrados=alunos.filter(a=>
+  (a.nome||"").toLowerCase().includes(termo) ||
+  (a.turma||"").toLowerCase().includes(termo)
+ );
+
+ for(const a of filtrados){
+  const listaPagamentos=pagamentos.filter(p=>p.aluno_id==a.id);
+
+  const total=listaPagamentos.reduce(
+   (s,p)=>s+Number(p.valor||0),0
+  );
+
+  html+=`
+   <div class="aluno">
+    <b>${escapar(a.nome)}</b>
+    <p class="small">
+     Classe: ${escapar(a.turma)}<br>
+     Contacto: ${escapar(a.telefone)}
+    </p>
+    <b>Total pago: ${total.toLocaleString("pt-MZ")} MT</b>
+  `;
+
+  for(const p of listaPagamentos){
+   html+=`
+    <div class="pagamento">
+     <b>${escapar(p.mes)}</b><br>
+     ${escapar(p.metodo)}<br>
+     ${Number(p.valor).toLocaleString("pt-MZ")} MT
+   `;
+if(p.comprovativo_url){
+    const {data,error}=await supabase.storage
+     .from("comprovativos")
+     .createSignedUrl(p.comprovativo_url,300);
+
+    if(!error && data){
+     html+=`
+      <br><a href="${escapar(data.signedUrl)}" target="_blank">
+      Ver comprovativo</a>
+     `;
+    }else{
+     html+='<br><span class="small">Comprovativo indisponível.</span>';
+    }
+   }
+
+   html+="</div>";
+  }
+
+  html+="</div>";
+ }
+
+ el("lista").innerHTML=html||"Não foram encontrados alunos.";
+}
+
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(session){
+  mostrarApp(session.user);
+ }else{
+  el("app").classList.add("hidden");
+  el("loginBox").classList.remove("hidden");
+  el("userBox").classList.add("hidden");
+  el("status").innerText="Faz login para continuar.";
+ }
 });
 </script>
+
 </body>
 </html>

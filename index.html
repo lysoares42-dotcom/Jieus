@@ -414,6 +414,52 @@ supabase.auth.onAuthStateChange((event,session)=>{
  }
 });
 </script>
+<!-- RECIBO JIEUS -->
+<div id="reciboModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;overflow:auto;padding:15px;">
+<div id="reciboPrint" style="background:white;max-width:650px;margin:auto;padding:25px;font-family:Arial;color:#000;">
+<div style="text-align:center;">
+<div style="font-size:28px;font-weight:900;color:#d4a017;">JIEUS</div>
+<div style="font-size:11px;font-weight:bold;">JARDIM INFANTIL E EXTERNATO UNIVERSO DO SABER</div>
+<div style="font-size:10px;">Bairro Tsalala, Q.120, Casa 963, Parcela 857<br>Cell: +258 84 963 7499 | NUIT: 108 566 442<br>Matola - Moçambique</div>
+</div>
+<hr>
+<div style="display:flex;justify-content:space-between;font-size:13px;">
+<b>FACTURA / RECIBO</b><b>Nº <span id="rNumero"></span></b>
+</div>
+<p style="font-size:13px;">Exmo.(s) Sr.(s): <b id="rNome"></b><br>
+Morada: ____________________ NUIT: ______________<br>
+Data: <span id="rData"></span></p>
+<table border="1" style="width:100%;border-collapse:collapse;font-size:13px;">
+<tr><th>Designação</th><th>Quant.</th><th>Preço Total</th></tr>
+<tr><td>Mensalidade do mês de <b id="rMes"></b></td><td>1</td><td id="rValor"></td></tr>
+<tr><td>Inscrição</td><td></td><td></td></tr>
+<tr><td>Cartão do Aluno</td><td></td><td></td></tr>
+<tr><td>Uniforme</td><td></td><td></td></tr>
+<tr><td>Outros</td><td></td><td></td></tr>
+<tr><td colspan="2" style="text-align:right;"><b>TOTAL</b></td><td><b id="rTotal"></b></td></tr>
+</table>
+<p style="font-size:13px;">Forma de Pagamento: <b id="rMetodo"></b><br>
+Transferência | Numerário | M-Pesa | IZZI | Conta-Móvel | Cheque<br>
+Ref.: ____________ Banco: ____________</p>
+<p style="font-size:12px;text-align:right;margin-top:30px;">Assinatura: ____________________</p>
+<div style="text-align:center;margin-top:15px;">
+<button onclick="window.print()" style="background:#16a34a;color:white;border:none;padding:10px 20px;border-radius:6px;">Imprimir / Guardar PDF</button>
+<button onclick="document.getElementById('reciboModal').style.display='none'" style="background:#ccc;border:none;padding:10px 20px;border-radius:6px;">Fechar</button>
+</div>
+</div>
+</div>
 
+<script>
+function abrirRecibo(nome, mes, valor, metodo){
+  document.getElementById('rNome').innerText = nome;
+  document.getElementById('rMes').innerText = mes;
+  document.getElementById('rValor').innerText = valor + ' MT';
+  document.getElementById('rTotal').innerText = valor + ' MT';
+  document.getElementById('rMetodo').innerText = metodo;
+  document.getElementById('rData').innerText = new Date().toLocaleDateString('pt-MZ');
+  document.getElementById('rNumero').innerText = String(Math.floor(1500 + Math.random()*500));
+  document.getElementById('reciboModal').style.display = 'block';
+}
+</script>
 </body>
 </html>

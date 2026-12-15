@@ -495,7 +495,7 @@ async function verDevedores(){
   if(devedores.length===0){
     div.innerHTML = '✅ Todos pagaram ' + mes + '!';
   } else {
-    div.innerHTML = '<b>' + devedores.length + ' em falta em ' + mes + ':</b><br>' + devedores.map(a=> '❌ ' + a.nome + ' - ' + (a.contacto||'')).join('<br>');
+    div.innerHTML = '<b>' + devedores.length + ' em falta em ' + mes + ':</b><br>' + devedores.map(a=> '❌ ' + a.nome).join('<br>');
   }
 }
 </script>

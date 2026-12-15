@@ -502,13 +502,28 @@ async function verDevedores(){
  <!-- DASHBOARD -->
 <div style="background:#1e3a8a;color:white;padding:15px;border-radius:10px;margin:15px 0;">
 <h3>📊 Dashboard</h3>
+<label>Escolher Mês:</label>
+<select id="mesSelect" style="width:100%;padding:8px;border-radius:6px;margin:5px 0 10px 0;">
+<option value="Janeiro">Janeiro</option>
+<option value="Fevereiro">Fevereiro</option>
+<option value="Março">Março</option>
+<option value="Abril">Abril</option>
+<option value="Maio">Maio</option>
+<option value="Junho">Junho</option>
+<option value="Julho">Julho</option>
+<option value="Agosto">Agosto</option>
+<option value="Setembro">Setembro</option>
+<option value="Outubro">Outubro</option>
+<option value="Novembro">Novembro</option>
+<option value="Dezembro" selected>Dezembro</option>
+</select>
 <div style="display:flex;gap:10px;flex-wrap:wrap;">
 <div style="background:white;color:black;padding:10px;border-radius:8px;flex:1;">👨‍🎓 Alunos<br><b id="dAlunos">-</b></div>
 <div style="background:white;color:black;padding:10px;border-radius:8px;flex:1;">💰 Total Recebido<br><b id="dTotal">-</b></div>
-<div style="background:white;color:black;padding:10px;border-radius:8px;flex:1;">📅 Este Mês<br><b id="dMes">-</b></div>
+<div style="background:white;color:black;padding:10px;border-radius:8px;flex:1;">📅 Total do Mês<br><b id="dMes">-</b></div>
+<div style="background:white;color:black;padding:10px;border-radius:8px;flex:1;">✅ Pagaram no Mês<br><b id="dPagaram">-</b></div>
 </div>
-<button onclick="(async()=>{try{const r1=await supabase.from('alunos').select('*');const r2=await supabase.from('pagamentos').select('*');const alunos=r1.data||[];const pagos=r2.data||[];const total=pagos.reduce((s,p)=>s+Number(p.valor||p.valor_pago||0),0);document.getElementById('dAlunos').innerText=alunos.length;document.getElementById('dTotal').innerText=total+' MT';const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];const mesCap=meses[new Date().getMonth()];const totalMes=pagos.filter(p=>p.mes===mesCap).reduce((s,p)=>s+Number(p.valor||p.valor_pago||0),0);document.getElementById('dMes').innerText=totalMes+' MT ('+mesCap+')';}catch(e){alert('Erro: '+e.message)}})()" style="background:white;color:#1e3a8a;border:none;padding:8px 12px;border-radius:6px;margin-top:10px;">Atualizar Dashboard</button>
-</div>
+<button onclick="(async()=>{try{const mes=document.getElementById('mesSelect').value;const r1=await supabase.from('alunos').select('*');const r2=await supabase.from('pagamentos')
 <script>
 async function carregarDashboard(){
   try{

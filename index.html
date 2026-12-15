@@ -462,5 +462,42 @@ function abrirRecibo(nome, mes, valor, metodo){
   document.getElementById('reciboModal').style.display = 'block';
 }
 </script>
+ <!-- QUEM NAO PAGOU -->
+<div style="background:white;padding:15px;border-radius:10px;margin:15px 0;">
+<h3>⚠️ Quem não pagou?</h3>
+<select id="mesDevedor" style="padding:8px;border-radius:6px;">
+<option value="Janeiro">Janeiro</option>
+<option value="Fevereiro">Fevereiro</option>
+<option value="Março">Março</option>
+<option value="Abril">Abril</option>
+<option value="Maio">Maio</option>
+<option value="Junho">Junho</option>
+<option value="Julho">Julho</option>
+<option value="Agosto">Agosto</option>
+<option value="Setembro">Setembro</option>
+<option value="Outubro">Outubro</option>
+<option value="Novembro">Novembro</option>
+<option value="Dezembro">Dezembro</option>
+</select>
+<button onclick="verDevedores()" style="background:#dc2626;color:white;border:none;padding:8px 12px;border-radius:6px;margin-left:5px;">Ver quem não pagou</button>
+<div id="listaDevedores" style="margin-top:10px;"></div>
+</div>
+
+<script>
+async function verDevedores(){
+  const mes = document.getElementById('mesDevedor').value;
+  const div = document.getElementById('listaDevedores');
+  div.innerHTML = 'A verificar...';
+  const {data: alunos} = await supabase.from('alunos').select('id,nome,contacto').order('nome');
+  const {data: pagos} = await supabase.from('pagamentos').select('aluno_id').eq('mes', mes);
+  const pagosIds = (pagos||[]).map(p=>p.aluno_id);
+  const devedores = (alunos||[]).filter(a=>!pagosIds.includes(a.id));
+  if(devedores.length===0){
+    div.innerHTML = '✅ Todos pagaram ' + mes + '!';
+  } else {
+    div.innerHTML = '<b>' + devedores.length + ' em falta em ' + mes + ':</b><br>' + devedores.map(a=> '❌ ' + a.nome + ' - ' + (a.contacto||'')).join('<br>');
+  }
+}
+</script>
 </body>
 </html>

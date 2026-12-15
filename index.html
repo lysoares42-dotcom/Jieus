@@ -536,8 +536,18 @@ async function atualizarDashboard(){
 try{
 const mes=document.getElementById('mesSelect').value;
 document.getElementById('dMesTitulo').innerText=mes;
-const tabela={'Jardim Infantil':4500,'1ª Classe':3045,'2ª Classe':3360,'3ª Classe':3675,'4ª Classe':3990,'5ª Classe':3990,'6ª Classe':4590};
-function mensalidade(a){return Number(a.mensalidade||a.valor_mensalidade||tabela[a.classe]||tabela[a.turma]||3000);}
+function mensalidade(a){
+if(a.mensalidade||a.valor_mensalidade) return Number(a.mensalidade||a.valor_mensalidade);
+const c=(a.classe||a.turma||'');
+if(c.includes('Jardim')) return 4500;
+if(c.includes('1')) return 3045;
+if(c.includes('2')) return 3360;
+if(c.includes('3')) return 3675;
+if(c.includes('4')) return 3990;
+if(c.includes('5')) return 3990;
+if(c.includes('6')) return 4590;
+return 3000;
+ }
 const r1=await supabase.from('alunos').select('*');
 const r2=await supabase.from('pagamentos').select('*');
 const alunos=r1.data||[]; const pagos=r2.data||[];

@@ -386,9 +386,10 @@ async function mostrarLista(){
 
     if(!error && data){
      html+=`
-      <br><a href="${escapar(data.signedUrl)}" target="_blank">
-      Ver comprovativo</a>
-     `;
+  <br><a href="${escapar(data.signedUrl)}" target="_blank">
+  Ver comprovativo</a>
+  <br><button onclick="abrirRecibo('${(p.alunos && p.alunos.nome) ? p.alunos.nome : ''}','${p.mes}','${p.valor}','${p.metodo}')" style="background:#16a34a;color:white;border:none;padding:6px 10px;border-radius:6px;margin-top:5px;">Recibo PDF</button>
+`;
     }else{
      html+='<br><span class="small">Comprovativo indisponível.</span>';
     }

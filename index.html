@@ -488,8 +488,8 @@ async function verDevedores(){
   const mes = document.getElementById('mesDevedor').value;
   const div = document.getElementById('listaDevedores');
   div.innerHTML = 'A verificar...';
-  const {data: alunos} = await supabase.from('alunos').select('id,nome,contacto').order('nome');
-  const {data: pagos} = await supabase.from('pagamentos').select('aluno_id').eq('mes', mes);
+  const {data: alunos} = await supabase.from('alunos').select('*').order('nome');
+  const {data: pagos} = await supabase.from('pagamentos').select('*').eq('mes', mes);
   const pagosIds = (pagos||[]).map(p=>p.aluno_id);
   const devedores = (alunos||[]).filter(a=>!pagosIds.includes(a.id));
   if(devedores.length===0){

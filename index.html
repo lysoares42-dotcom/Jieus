@@ -524,18 +524,6 @@ async function verDevedores(){
 <div style="background:white;color:black;padding:10px;border-radius:8px;flex:1;">✅ Pagaram no Mês<br><b id="dPagaram">-</b></div>
 </div>
 <button onclick="(async()=>{try{const mes=document.getElementById('mesSelect').value;const r1=await supabase.from('alunos').select('*');const r2=await supabase.from('pagamentos')
-<script>
-async function carregarDashboard(){
-  try{
-    const r1 = await supabase.from('alunos').select('*');
-    const r2 = await supabase.from('pagamentos').select('*');
-    const alunos = r1.data || [];
-    const pagos = r2.data || [];
-    const total = pagos.reduce((s,p)=> s + Number(p.valor || p.valor_pago || 0), 0);
-    document.getElementById('dAlunos').innerText = alunos.length;
-    document.getElementById('dTotal').innerText = total + ' MT';
-    const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-    const mesCap = meses[new Date().getMonth()];
-    const totalMes = pagos.filter(p=>p.mes===mesCap).reduce((s,p)=> s + Number(p.valor || p.v
+</div>
 </body>
 </html>

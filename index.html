@@ -499,5 +499,29 @@ async function verDevedores(){
   }
 }
 </script>
+ <!-- DASHBOARD -->
+<div style="background:#1e3a8a;color:white;padding:15px;border-radius:10px;margin:15px 0;">
+<h3>📊 Dashboard</h3>
+<div style="display:flex;gap:10px;flex-wrap:wrap;">
+<div style="background:white;color:black;padding:10px;border-radius:8px;flex:1;">👨‍🎓 Alunos<br><b id="dAlunos">-</b></div>
+<div style="background:white;color:black;padding:10px;border-radius:8px;flex:1;">💰 Total Recebido<br><b id="dTotal">-</b></div>
+<div style="background:white;color:black;padding:10px;border-radius:8px;flex:1;">📅 Este Mês<br><b id="dMes">-</b></div>
+</div>
+<button onclick="carregarDashboard()" style="background:white;color:#1e3a8a;border:none;padding:8px 12px;border-radius:6px;margin-top:10px;">Atualizar Dashboard</button>
+</div>
+
+<script>
+async function carregarDashboard(){
+  const {data: alunos} = await supabase.from('alunos').select('*');
+  const {data: pagos} = await supabase.from('pagamentos').select('*');
+  const total = (pagos||[]).reduce((s,p)=> s + Number(p.valor || p.valor_pago || 0), 0);
+  document.getElementById('dAlunos').innerText = (alunos||[]).length;
+  document.getElementById('dTotal').innerText = total + ' MT';
+  const mesAtual = new Date().toLocaleString('pt-MZ',{month:'long'});
+  const mesCap = mesAtual.charAt(0).toUpperCase() + mesAtual.slice(1);
+  const totalMes = (pagos||[]).filter(p=>p.mes===mesCap).reduce((s,p)=> s + Number(p.valor || p.valor_pago || 0), 0);
+  document.getElementById('dMes').innerText = totalMes + ' MT (' + mesCap + ')';
+}
+carreg
 </body>
 </html>

@@ -524,6 +524,45 @@ async function verDevedores(){
 </div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
 <div style="background:white;color:black;padding:10px;border-radius:8px;flex:1;">👨‍🎓 Alunos<br><b id="dAlunos">-</b></div>
-<div style="background:#dcfce7;color:black;padding:10px;border-radius:8px;flex:1;">✅ Pagaram<
+<div style="background:#dcfce7;color:black;padding:10px;border-radius:8px;flex:1;">✅ Pagaram<br><b id="dPagaram">-</b></div>
+<div style="background:#fee2e2;color:black;padding:10px;border-radius:8px;flex:1;">🔴 Pendentes<br><b id="dPendentes">-</b></div>
+</div>
+<h4 style="margin:15px 0 5px 0;">📚 Por Classe - <span id="dMesTitulo">Dezembro</span></h4>
+<div id="dTabelaClasse" style="background:white;color:black;border-radius:8px;padding:5px;">Carrega em Atualizar...</div>
+<button onclick="atualizarDashboard()" style="background:white;color:#1e3a8a;border:none;padding:8px 12px;border-radius:6px;margin-top:10px;width:100%;font-weight:bold;">Atualizar Dashboard</button>
+</div>
+<script>
+async function atualizarDashboard(){
+try{
+const mes=document.getElementById('mesSelect').value;
+document.getElementById('dMesTitulo').innerText=mes;
+const tabela={'Jardim Infantil':2500,'1ª Classe':3045,'2ª Classe':3360,'3ª Classe':3675,'4ª Classe':3900,'5ª Classe':4100,'6ª Classe':4300};
+function mensalidade(a){return Number(a.mensalidade||a.valor_mensalidade||tabela[a.classe]||tabela[a.turma]||3000);}
+const r1=await supabase.from('alunos').select('*');
+const r2=await supabase.from('pagamentos').select('*');
+const alunos=r1.data||[]; const pagos=r2.data||[];
+const doMes=pagos.filter(p=>p.mes===mes);
+const recebido=doMes.reduce((s,p)=>s+Number(p.valor||p.valor_pago||0),0);
+const previsto=alunos.reduce((s,a)=>s+mensalidade(a),0);
+const divida=Math.max(0,previsto-recebido);
+const idsPagos=[...new Set(doMes.map(p=>p.aluno_id||p.aluno||p.nome))];
+const pagaram=idsPagos.length;
+const pendentes=Math.max(0,alunos.length-pagaram);
+document.getElementById('dRecebido').innerText=recebido.toLocaleString()+' MT';
+document.getElementById('dDivida').innerText=divida.toLocaleString()+' MT';
+document.getElementById('dPrevisto').innerText=previsto.toLocaleString()+' MT';
+document.getElementById('dAlunos').innerText=alunos.length;
+document.getElementById('dPagaram').innerText=pagaram;
+document.getElementById('dPendentes').innerText=pendentes;
+const porClasse={};
+alunos.forEach(a=>{const c=a.classe||a.turma||'Sem Classe'; if(!porClasse[c]) porClasse[c]={prev:0,rec:0,total:0}; porClasse[c].prev+=mensalidade(a); porClasse[c].total++;});
+doMes.forEach(p=>{const al=alunos.find(a=>a.id===p.aluno_id||a.nome===p.aluno); const c=al?(al.classe||al.turma||'Sem Classe'):(p.classe||'Sem Classe'); if(!porClasse[c]) porClasse[c]={prev:0,rec:0,total:0}; porClasse[c].rec+=Number(p.valor||p.valor_pago||0);});
+let html='<table style="width:100%;border-collapse:collapse;font-size:14px;"><tr><th style="text-align:left;padding:6px;">Classe</th><th style="padding:6px;">Recebido</th><th style="padding:6px;">Por Receber</th></tr>';
+Object.keys(porClasse).sort().forEach(c=>{const r=porClasse[c]; const falta=Math.max(0,r.prev-r.rec); html+='<tr><td style="padding:6px;">'+c+' ('+r.total+')</td><td style="padding:6px;text-align:center;">'+r.rec.toLocaleString()+' MT</td><td style="padding:6px;text-align:center;color:'+(falta>0?'red':'green')+'">'+falta.toLocaleString()+' MT</td></tr>';});
+html+='</table>';
+document.getElementById('dTabelaClasse').innerHTML=html;
+}catch(e){alert('Erro: '+e.message);}
+}
+</script>
 </body>
 </html>

@@ -293,10 +293,12 @@ const file=el("ficheiro").files[0];
 
  const {error}=await supabase.from("pagamentos").insert([{
   aluno_id,
-  mes,
-  metodo,
-  valor,
-  comprovativo_url
+mes,
+ano,
+data_pagamento,
+metodo,
+valor,
+comprovativo_url
  }]);
 
  if(error){

@@ -548,6 +548,15 @@ if(c.includes('5')) return 3990;
 if(c.includes('6')) return 4590;
 return 3000;
  }
+function valorComMulta(a,dataPag){
+const base=mensalidade(a);
+if(!dataPag) return base;
+const d=new Date(dataPag);
+const dia=d.getDate();
+if(dia<=5) return base;
+if(dia<=15) return Math.round(base*1.25);
+return Math.round(base*1.5);
+} 
 const r1=await supabase.from('alunos').select('*');
 const r2=await supabase.from('pagamentos').select('*');
 const alunos=r1.data||[]; const pagos=r2.data||[];

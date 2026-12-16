@@ -554,7 +554,11 @@ const alunos=r1.data||[]; const pagos=r2.data||[];
 const doMes=pagos.filter(p=>p.mes===mes);
 const recebido=doMes.reduce((s,p)=>s+Number(p.valor||p.valor_pago||0),0);
 const previsto=alunos.reduce((s,a)=>s+mensalidade(a),0);
-const divida=Math.max(0,previsto-recebido);
+let divida=0;
+alunos.forEach(a=>{
+const pagoAluno=doMes.filter(p=>p.aluno_id===a.id||p.aluno===a.nome).reduce((s,p)=>s+Number(p.valor||p.valor_pago||0),0);
+divida+=Math.max(0,mensalidade(a)-pagoAluno);
+});
 const idsPagos=[...new Set(doMes.map(p=>p.aluno_id||p.aluno||p.nome))];
 const pagaram=idsPagos.length;
 const pendentes=Math.max(0,alunos.length-pagaram);

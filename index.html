@@ -118,7 +118,14 @@ img{max-width:100%;border-radius:8px}
 <option>Novembro</option>
 <option>Dezembro</option>
 </select>
-
+<label>Ano</label>
+<select id="anoPag">
+<option value="2025">2025</option>
+<option value="2026" selected>2026</option>
+<option value="2027">2027</option>
+</select>
+<label>Data do pagamento (data do SMS / comprovativo)</label>
+<input id="dataPag" type="date">
 <label>Método de pagamento</label>
 <select id="metodo">
 <option>M-Pesa</option>
@@ -246,10 +253,12 @@ async function registarAluno(){
 
 async function pagar(){
  const aluno_id=el("selectAluno").value;
- const mes=el("mes").value;
- const metodo=el("metodo").value;
- const valor=Number(el("valor").value);
- const file=el("ficheiro").files[0];
+const mes=el("mes").value;
+const ano=el("anoPag").value;
+const data_pagamento=el("dataPag").value||null;
+const metodo=el("metodo").value;
+const valor=Number(el("valor").value);
+const file=el("ficheiro").files[0];
 
  if(!aluno_id || !Number.isFinite(valor) || valor<=0){
   mensagem("msgPag","Seleciona o aluno e indica um valor válido.","err");

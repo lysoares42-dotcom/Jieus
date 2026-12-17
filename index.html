@@ -259,7 +259,8 @@ async function registarAluno(){
 
 async function pagar(){
  const aluno_id=el("selectAluno").value;
-const mes=el("mes").value;
+const tipoPag=el("tipoPag").value;
+const mes=tipoPag==="Mensalidade"?el("mes").value:tipoPag;
 const ano=el("anoPag").value;
 const data_pagamento=el("dataPag").value||null;
 const metodo=el("metodo").value;

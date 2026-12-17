@@ -393,7 +393,7 @@ async function mostrarLista(){
   for(const p of listaPagamentos){
    html+=`
     <div class="pagamento">
-    <div style="display:flex;justify-content:space-between"><b>${escapar(p.mes)}</b><span>${escapar((p.data_pagamento||p.data||"").split("-").reverse().join("/"))}</span></div>
+   <div style="display:flex;justify-content:space-between"><b>${escapar(p.mes)} ${escapar(p.ano||"")}</b><span>${escapar((p.data_pagamento||p.data||"").split("-").reverse().join("/"))}</span></div> 
      ${escapar(p.metodo)}<br>
      ${Number(p.valor).toLocaleString("pt-MZ")} MT
    `;

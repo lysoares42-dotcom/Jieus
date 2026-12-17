@@ -498,6 +498,7 @@ function abrirRecibo(nome, mes, valor, metodo){
 <option value="Novembro">Novembro</option>
 <option value="Dezembro">Dezembro</option>
 </select>
+ <select id="anoDevedor" style="width:100%;padding:8px;border-radius:6px;margin-top:5px"><option>2025</option><option>2026</option><option selected>2027</option><option>2028</option></select>
 <button onclick="verDevedores()" style="background:#dc2626;color:white;border:none;padding:8px 12px;border-radius:6px;margin-left:5px;">Ver quem não pagou</button>
 <div id="listaDevedores" style="margin-top:10px;"></div>
 </div>
@@ -505,10 +506,11 @@ function abrirRecibo(nome, mes, valor, metodo){
 <script>
 async function verDevedores(){
   const mes = document.getElementById('mesDevedor').value;
+ const ano=document.getElementById('anoDevedor').value;
   const div = document.getElementById('listaDevedores');
   div.innerHTML = 'A verificar...';
   const {data: alunos} = await supabase.from('alunos').select('*').order('nome');
-  const {data: pagos} = await supabase.from('pagamentos').select('*').eq('mes', mes);
+  const {data: pagos} = await supabase.from('pagamentos').select('*').eq('mes', mes).eq('ano',ano);
   const pagosIds = (pagos||[]).map(p=>p.aluno_id);
   const devedores = (alunos||[]).filter(a=>!pagosIds.includes(a.id));
   if(devedores.length===0){

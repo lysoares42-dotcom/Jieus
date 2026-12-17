@@ -624,6 +624,7 @@ document.getElementById('dPrevisto').innerText=previsto.toLocaleString()+' MT';
 document.getElementById('dAlunos').innerText=alunos.length;
 document.getElementById('dPagaram').innerText=pagaram;
 document.getElementById('dPendentes').innerText=pendentes;
+const elMultas=document.getElementById('dMultas');if(elMultas)elMultas.innerText=multasPendentes.toLocaleString()+' MT'; 
 const porClasse={};
 alunos.forEach(a=>{
 const c=a.classe||a.turma||'Sem Classe';

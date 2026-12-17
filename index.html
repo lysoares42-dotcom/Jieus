@@ -366,6 +366,7 @@ async function carregarTudo(){
 
 async function mostrarLista(){
  const termo=(el("pesquisa").value||"").toLowerCase();
+ const anoFiltro=document.getElementById('anoFiltro').value;
  if(!termo.trim()){el("lista").innerHTML="<p style='text-align:center;opacity:.6'>Nenhum aluno selecionado.<br>Pesquise um aluno para ver os seus comprovativos.</p>";return;}
  let html="";
 
@@ -375,7 +376,7 @@ async function mostrarLista(){
  );
 
  for(const a of filtrados){
-  const listaPagamentos=pagamentos.filter(p=>p.aluno_id==a.id);
+  const listaPagamentos=pagamentos.filter(p=>p.aluno_id==a.id&& (!anoFiltro||p.ano==anoFiltro));
 
   const total=listaPagamentos.reduce(
    (s,p)=>s+Number(p.valor||0),0

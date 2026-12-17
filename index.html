@@ -104,12 +104,12 @@ img{max-width:100%;border-radius:8px}
 </select>
 
 <label>Tipo de pagamento</label>
-<select id="tipoPag">
+<select id="tipoPag" onchange="el('mes').style.display=this.value==='Mensalidade'?'':'none';el('labelMes').style.display=this.value==='Mensalidade'?'':'none'">
 <option>Mensalidade</option>
 <option>Matrícula - Renovação</option>
 <option>Matrícula - Inscrição</option>
 </select>
- <label>Mês</label>
+ <label id="labelMes">Mês</label>
 <select id="mes">
 <option>Janeiro</option>
 <option>Fevereiro</option>

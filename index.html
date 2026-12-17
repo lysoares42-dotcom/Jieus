@@ -578,29 +578,41 @@ if(c.includes('5')) return 3990;
 if(c.includes('6')) return 4590;
 return 3000;
  }
-function valorComMulta(a,dataPag){
-const base=mensalidade(a);
-if(!dataPag) return base;
-const d=new Date(dataPag);
-const dia=d.getDate();
-if(dia<=5) return base;
-if(dia<=15) return Math.round(base*1.25);
-return Math.round(base*1.5);
-} 
+function mesNumero(m){const l={Janeiro:1,Fevereiro:2,Marco:3,Março:3,Abril:4,Maio:5,Junho:6,Julho:7,Agosto:8,Setembro:9,Outubro:10,Novembro:11,Dezembro:12};return l[m]||0;}
+function percMulta(dataRef,mes,ano){
+const hoje=new Date();let d=dataRef?new Date(dataRef):hoje;
+if(!mes||!ano)return 0;
+let mNum=mesNumero(mes);let y=Number(ano);
+// se o mês ainda é futuro, ainda não há multa
+if(y>hoje.getFullYear()||(y==hoje.getFullYear()&&mNum>hoje.getMonth()+1)){if(dataRef)return 0;return 0;}
+let mesPag=d.getMonth()+1;let anoPag=d.getFullYear();
+// pagou no mês anterior, de 25 em diante = 0%
+if(anoPag==y&&(mesPag==mNum-1||(mNum==1&&mesPag==12))){if(d.getDate()>=25)return 0;return 0;}
+// pagou no próprio mês
+if(anoPag==y&&mesPag==mNum){if(d.getDate()<=5)return 0;if(d.getDate()<=15)return 25;return 50;}
+// pagou depois do mês = 50%
+if(anoPag>y||(anoPag==y&&mesPag>mNum))return 50;
+// sem pagamento: usa hoje
+if(!dataRef){if(hoje.getDate()<=5&&mesPag==mNum)return 0;if(hoje.getDate()<=15)return 25;return 50;}
+return 0;}
+function valorComMulta(a,dataPag,mes,ano){
+const base=mensalidade(a);const p=percMulta(dataPag,mes,ano);
+return Math.round(base*(1+p/100));}
+function valorMulta(a,dataPag,mes,ano){
+const base=mensalidade(a);return Math.round(base*percMulta(dataPag,mes,ano)/100);}
 const r1=await supabase.from('alunos').select('*');
 const r2=await supabase.from('pagamentos').select('*');
 const alunos=r1.data||[]; const pagos=r2.data||[];
 const doMes=pagos.filter(p=>p.mes===mes && String(p.ano||'2026')===String(ano));
 const recebido=doMes.reduce((s,p)=>s+Number(p.valor||p.valor_pago||0),0);
-const previsto=alunos.reduce((s,a)=>s+mensalidade(a),0);
+let previsto=0;let multasPendentes=0;
 let divida=0;
 alunos.forEach(a=>{
 const pagosAluno=doMes.filter(p=>p.aluno_id===a.id||p.aluno===a.nome);
 const pagoAluno=pagosAluno.reduce((s,p)=>s+Number(p.valor||p.valor_pago||0),0);
-if(pagoAluno>=mensalidade(a)) return;
 const dataPag=pagosAluno[0]?.data_pagamento||pagosAluno[0]?.data||pagosAluno[0]?.created_at||new Date();
 const devido=valorComMulta(a,dataPag);
-divida+=Math.max(0,devido-pagoAluno);
+valorComMulta(a,dataPag,mesFiltro,anoFiltro)
 });
 const idsPagos=[...new Set(doMes.map(p=>p.aluno_id||p.aluno||p.nome))];
 const pagaram=idsPagos.length;

@@ -683,14 +683,22 @@ html+='</table>';
 document.getElementById('dTabelaClasse').innerHTML=html;
 }catch(e){alert('Erro: '+e.message);}
 }
- function calcularMulta(mensalidade, dataPag){
+ function calcularMulta(mensalidade, dataPag, mesNome, anoLetivo){
   if(!dataPag) return {pct:0, valor:0};
+  const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const idx = meses.indexOf(mesNome);
+  if(idx === -1) return {pct:0, valor:0};
   const d = new Date(dataPag);
-  const dia = d.getDate();
-  if(dia >= 6 && dia <= 15) return {pct:25, valor: mensalidade * 0.25};
-  if(dia >= 16) return {pct:50, valor: mensalidade * 0.50};
-  return {pct:0, valor:0};
-}
+  const inicio = new Date(Number(anoLetivo), idx - 1, 25);
+  const fimSemMulta = new Date(Number(anoLetivo), idx, 5);
+  const fim25 = new Date(Number(anoLetivo), idx, 15);
+  const fimMes = new Date(Number(anoLetivo), idx + 1, 0);
+  if(d < inicio) return {pct:0, valor:0};
+  if(d <= fimSemMulta) return {pct:0, valor:0};
+  if(d <= fim25) return {pct:25, valor: mensalidade * 0.25};
+  if(d <= fimMes) return {pct:50, valor: mensalidade * 0.50};
+  return {pct:50, valor: mensalidade * 0.50};
+                 }
 function mensalidadeOficial(a){
   if(a.mensalidade || a.valor_mensalidade) return Number(a.mensalidade || a.valor_mensalidade);
   const c = (a.classe || a.turma || '');

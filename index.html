@@ -692,7 +692,7 @@ document.getElementById('dTabelaClasse').innerHTML=html;
   const r2 = await supabase.from('pagamentos').select('*');
   let alunos = r1.data || [];
   let pagos = r2.data || [];
-  if(classeFiltro !== 'Todas') alunos = alunos.filter(a => (a.classe||a.turma||'').includes(classeFiltro));
+  if(classeFiltro !== 'Todas'){ const num = classeFiltro.replace(/[^0-9]/g,''); if(classeFiltro.includes('Jardim')) alunos = alunos.filter(a => (a.classe||a.turma||'').includes('Jardim')); else alunos = alunos.filter(a => (a.classe||a.turma||'').includes(num + 'ª') || (a.classe||a.turma||'').includes(num + 'a')); }
   let txt = 'RELATÓRIO FINANCEIRO - JIEUS\n';
   txt += 'Ano Letivo: ' + ano + '\n';
   txt += 'Mês: ' + mesFiltro + ' | Classe: ' + classeFiltro + '\n';

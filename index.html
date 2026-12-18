@@ -683,6 +683,26 @@ html+='</table>';
 document.getElementById('dTabelaClasse').innerHTML=html;
 }catch(e){alert('Erro: '+e.message);}
 }
+ function calcularMulta(mensalidade, dataPag){
+  if(!dataPag) return {pct:0, valor:0};
+  const d = new Date(dataPag);
+  const dia = d.getDate();
+  if(dia >= 6 && dia <= 15) return {pct:25, valor: mensalidade * 0.25};
+  if(dia >= 16) return {pct:50, valor: mensalidade * 0.50};
+  return {pct:0, valor:0};
+}
+function mensalidadeOficial(a){
+  if(a.mensalidade || a.valor_mensalidade) return Number(a.mensalidade || a.valor_mensalidade);
+  const c = (a.classe || a.turma || '');
+  if(c.includes('Jardim')) return 4500;
+  if(c.includes('1')) return 3045;
+  if(c.includes('2')) return 3360;
+  if(c.includes('3')) return 3675;
+  if(c.includes('4')) return 3990;
+  if(c.includes('5')) return 3990;
+  if(c.includes('6')) return 4590;
+  return 3000;
+ }
  async function gerarRelatorio(){
   const ano = document.getElementById('relAno').value;
   const mesFiltro = document.getElementById('relMes').value;

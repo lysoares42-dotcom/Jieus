@@ -561,6 +561,47 @@ async function verDevedores(){
 <div id="dTabelaClasse" style="background:white;color:black;border-radius:8px;padding:5px;">Carrega em Atualizar...</div>
 <button onclick="atualizarDashboard()" style="background:white;color:#1e3a8a;border:none;padding:8px 12px;border-radius:6px;margin-top:10px;width:100%;font-weight:bold;">Atualizar Dashboard</button>
 </div>
+ <!-- RELATÓRIO EM TEXTO -->
+<div style="background:white;padding:15px;border-radius:10px;margin:15px 0;border:1px solid #ddd;">
+<h3>📄 Relatório Financeiro em Texto</h3>
+
+<label>Ano Letivo:</label>
+<select id="relAno" style="width:100%;padding:8px;border-radius:6px;margin:5px 0;">
+<option value="2026">2026</option>
+<option value="2027" selected>2027</option>
+</select>
+
+<label>Mês:</label>
+<select id="relMes" style="width:100%;padding:8px;border-radius:6px;margin:5px 0;">
+<option value="Todos">Todos os meses</option>
+<option value="Fevereiro">Fevereiro</option>
+<option value="Março">Março</option>
+<option value="Abril">Abril</option>
+<option value="Maio">Maio</option>
+<option value="Junho">Junho</option>
+<option value="Julho">Julho</option>
+<option value="Agosto">Agosto</option>
+<option value="Setembro">Setembro</option>
+<option value="Outubro">Outubro</option>
+<option value="Novembro">Novembro</option>
+</select>
+
+<label>Classe:</label>
+<select id="relClasse" style="width:100%;padding:8px;border-radius:6px;margin:5px 0;">
+<option value="Todas">Todas as classes</option>
+<option value="Jardim Infantil">Jardim Infantil</option>
+<option value="1ª Classe">1ª Classe</option>
+<option value="2ª Classe">2ª Classe</option>
+<option value="3ª Classe">3ª Classe</option>
+<option value="4ª Classe">4ª Classe</option>
+<option value="5ª Classe">5ª Classe</option>
+<option value="6ª Classe">6ª Classe</option>
+</select>
+
+<button onclick="gerarRelatorio()" style="background:#1e3a8a;color:white;border:none;padding:10px;border-radius:6px;width:100%;font-weight:bold;margin-top:10px;">Gerar Relatório</button>
+
+<div id="relatorioTexto" style="margin-top:15px;white-space:pre-line;font-size:14px;line-height:1.6;"></div>
+</div>
 <script>
 async function atualizarDashboard(){
 try{

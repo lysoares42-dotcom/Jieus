@@ -683,6 +683,67 @@ html+='</table>';
 document.getElementById('dTabelaClasse').innerHTML=html;
 }catch(e){alert('Erro: '+e.message);}
 }
+ async function gerarRelatorio(){
+  const ano = document.getElementById('relAno').value;
+  const mesFiltro = document.getElementById('relMes').value;
+  const classeFiltro = document.getElementById('relClasse').value;
+  const meses = ['Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro'];
+  const r1 = await supabase.from('alunos').select('*');
+  const r2 = await supabase.from('pagamentos').select('*');
+  let alunos = r1.data || [];
+  let pagos = r2.data || [];
+  if(classeFiltro !== 'Todas') alunos = alunos.filter(a => (a.classe||a.turma||'').includes(classeFiltro));
+  let txt = 'RELATÓRIO FINANCEIRO - JIEUS\n';
+  txt += 'Ano Letivo: ' + ano + '\n';
+  txt += 'Mês: ' + mesFiltro + ' | Classe: ' + classeFiltro + '\n';
+  txt += 'Data: ' + new Date().toLocaleDateString('pt-MZ') + '\n';
+  txt += '----------------------------------------\n\n';
+  let totalPrevisto = 0, totalRecebido = 0, totalMulta = 0, totalDivida = 0;
+  let listaDivida = [];
+  let listaPagos = [];
+  const mesesParaCalcular = mesFiltro === 'Todos' ? meses : [mesFiltro];
+  alunos.forEach(a => {
+    const mens = mensalidadeOficial(a);
+    mesesParaCalcular.forEach(mes => {
+      const pagsMes = pagos.filter(p => (p.aluno_id === a.id || p.aluno === a.nome || p.nome_aluno === a.nome) && p.mes === mes);
+      const pago = pagsMes.reduce((s,p) => s + Number(p.valor||p.valor_pago||0), 0);
+      let multaInfo = {pct:0, valor:0};
+      if(pagsMes.length > 0){
+        const ultimaData = pagsMes[pagsMes.length-1].data_pagamento || pagsMes[pagsMes.length-1].data || pagsMes[pagsMes.length-1].created_at;
+        multaInfo = calcularMulta(mens, ultimaData);
+      } else {
+        multaInfo = calcularMulta(mens, new Date().toISOString());
+      }
+      const totalDevido = mens + multaInfo.valor;
+      const saldo = Math.max(0, totalDevido - pago);
+      totalPrevisto += totalDevido;
+      totalRecebido += pago;
+      totalMulta += multaInfo.valor;
+      totalDivida += saldo;
+      if(saldo > 0) listaDivida.push({nome:a.nome, classe:a.classe||a.turma||'', mes, mens, pct:multaInfo.pct, multa:multaInfo.valor, total:totalDevido, pago, saldo, estado: pago>0 ? 'Parcial' : 'Pendente'});
+      if(pago > 0) pagsMes.forEach(p => listaPagos.push({nome:a.nome, classe:a.classe||a.turma||'', mes, valor:Number(p.valor||p.valor_pago||0), data:p.data_pagamento||p.data||p.created_at||'', metodo:p.metodo||p.metodo_pagamento||'-', funcionario:p.funcionario||p.registado_por||'-'}));
+    });
+  });
+  txt += 'RESUMO\n';
+  txt += 'Total Previsto (com multas): ' + totalPrevisto.toLocaleString() + ' MT\n';
+  txt += 'Total Recebido: ' + totalRecebido.toLocaleString() + ' MT\n';
+  txt += 'Total Multas: ' + totalMulta.toLocaleString() + ' MT\n';
+  txt += 'Total Por Receber: ' + totalDivida.toLocaleString() + ' MT\n';
+  txt += 'Total Alunos: ' + alunos.length + '\n\n';
+  txt += 'ALUNOS COM PAGAMENTOS PENDENTES (' + listaDivida.length + ')\n';
+  txt += '----------------------------------------\n';
+  if(listaDivida.length === 0) txt += 'Nenhum aluno em dívida neste filtro.\n';
+  listaDivida.forEach(d => {
+    txt += d.nome + ' | ' + d.classe + ' | ' + d.mes + ' | Mensalidade: ' + d.mens.toLocaleString() + ' MT | Multa: ' + d.pct + '% = ' + d.multa.toLocaleString() + ' MT | Total: ' + d.total.toLocaleString() + ' MT | Pago: ' + d.pago.toLocaleString() + ' MT | Saldo: ' + d.saldo.toLocaleString() + ' MT | ' + d.estado + '\n';
+  });
+  txt += '\nHISTÓRICO DE RECEBIMENTOS (' + listaPagos.length + ')\n';
+  txt += '----------------------------------------\n';
+  if(listaPagos.length === 0) txt += 'Nenhum pagamento neste filtro.\n';
+  listaPagos.forEach(p => {
+    txt += p.nome + ' | ' + p.classe + ' | ' + p.mes + ' | Recebido: ' + p.valor.toLocaleString() + ' MT | Data: ' + new Date(p.data).toLocaleDateString('pt-MZ') + ' | Método: ' + p.metodo + ' | Registado por: ' + p.funcionario + '\n';
+  });
+  document.getElementById('relatorioTexto').innerText = txt;
+}
 </script>
 </body>
 </html>

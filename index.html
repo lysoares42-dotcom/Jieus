@@ -655,6 +655,7 @@ const pagoAluno=pagosAluno.reduce((s,p)=>s+Number(p.valor||p.valor_pago||0),0);
 const dataPag=pagosAluno[0]?.data_pagamento||pagosAluno[0]?.data||pagosAluno[0]?.created_at||new Date();
 const devido=valorComMulta(a,dataPag,mes,ano);
 divida+=Math.max(0,devido-pagoAluno);
+ previsto += devido;
 if(pagoAluno<devido) multasPendentes+=Math.min(valorMulta(a,dataPag,mes,ano),devido-pagoAluno);
 });
 const idsPagos=[...new Set(doMes.map(p=>p.aluno_id||p.aluno||p.nome))];

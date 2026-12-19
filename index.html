@@ -625,7 +625,64 @@ async function verDevedores(){
 
 <div id="relatorioTexto" style="margin-top:15px;white-space:pre-line;font-size:14px;line-height:1.6;"></div>
 </div>
-<script>
+ <!-- COMUNICAÇÃO INTERNA -->
+<div style="background:white;padding:15px;border-radius:10px;margin:15px 0;border:1px solid #ddd;">
+<h3>📢 Comunicação Interna</h3>
+<p style="font-size:13px;color:#555;">Secretaria prepara, 1 da Direção aprova e publica.</p>
+
+<label>Título:</label>
+<input id="comTitulo" placeholder="Ex: Reunião amanhã" style="width:100%;padding:8px;border-radius:6px;margin:5px 0;border:1px solid #ccc;">
+
+<label>Para quem:</label>
+<select id="comPara" style="width:100%;padding:8px;border-radius:6px;margin:5px 0;">
+<option value="Todos">Todos</option>
+<option value="Professores">Professores</option>
+<option value="Pais">Pais / Encarregados</option>
+<option value="Alunos">Alunos</option>
+</select>
+
+<label>Tipo:</label>
+<select id="comTipo" style="width:100%;padding:8px;border-radius:6px;margin:5px 0;">
+<option value="Normal">Normal</option>
+<option value="Urgente">Urgente</option>
+</select>
+
+<label>Mensagem:</label>
+<textarea id="comMsg" placeholder="Escreve aqui o comunicado..." style="width:100%;padding:8px;border-radius:6px;margin:5px 0;border:1px solid #ccc;height:80px;"></textarea>
+
+<button onclick="enviarComunicado()" style="background:#6d28d9;color:white;border:none;padding:10px;border-radius:6px;width:100%;font-weight:bold;">Enviar para Aprovação</button>
+
+<div id="listaComunicados" style="margin-top:15px;"></div>
+</div>
+<script>nb!
+ // COMUNICAÇÃO INTERNA
+function enviarComunicado(){
+  let t = document.getElementById('comTitulo').value;
+  let p = document.getElementById('comPara').value;
+  let tp = document.getElementById('comTipo').value;
+  let m = document.getElementById('comMsg').value;
+  if(!t || !m){ alert('Escreve título e mensagem'); return; }
+  let lista = JSON.parse(localStorage.getItem('comunicados') || '[]');
+  lista.unshift({titulo:t, para:p, tipo:tp, msg:m, estado:'Pendente'});
+  localStorage.setItem('comunicados', JSON.stringify(lista));
+  document.getElementById('comTitulo').value='';
+  document.getElementById('comMsg').value='';
+  mostrarComunicados();
+}
+function aprovarComunicado(i){
+  let lista = JSON.parse(localStorage.getItem('comunicados') || '[]');
+  lista[i].estado='Aprovado e Publicado';
+  localStorage.setItem('comunicados', JSON.stringify(lista));
+  mostrarComunicados();
+}
+function mostrarComunicados(){
+  let lista = JSON.parse(localStorage.getItem('comunicados') || '[]');
+  let div = document.getElementById('listaComunicados');
+  if(!div) return;
+  if(lista.length==0){ div.innerHTML='<p style="font-size:13px;color:#888;">Ainda não há comunicados.</p>'; return; }
+  div.innerHTML = lista.map((c,i)=>{
+    let cor = c.estado=='Pendente' ? '#f59e0b' : '#16a34a';
+    let botao = c.estado=='Pendente' ? '<button onclick="aprovarComunicado('+i+')" style="background:#16a34a;color:white;border:none;padding:6px 10px;border-radius:6px;margin-top:5px;">✅ Aprovar - 1 da Direção</button>' : ''
 async function atualizarDashboard(){
 try{
 const mes=document.getElementById('mesSelect').value;

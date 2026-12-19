@@ -683,7 +683,7 @@ html+='</table>';
 document.getElementById('dTabelaClasse').innerHTML=html;
 }catch(e){alert('Erro: '+e.message);}
 }
- function calcularMulta(mensalidade, dataPag, mesNome, anoLetivo){
+  function calcularMulta(mensalidade, dataPag, mesNome, anoLetivo){
   if(!dataPag) return {pct:0, valor:0};
   const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   const idx = meses.indexOf(mesNome);
@@ -698,7 +698,7 @@ document.getElementById('dTabelaClasse').innerHTML=html;
   if(d <= fim25) return {pct:25, valor: mensalidade * 0.25};
   if(d <= fimMes) return {pct:50, valor: mensalidade * 0.50};
   return {pct:50, valor: mensalidade * 0.50};
-                 }
+}
 function mensalidadeOficial(a){
   if(a.mensalidade || a.valor_mensalidade) return Number(a.mensalidade || a.valor_mensalidade);
   const c = (a.classe || a.turma || '');
@@ -738,9 +738,9 @@ function mensalidadeOficial(a){
       let multaInfo = {pct:0, valor:0};
       if(pagsMes.length > 0){
         const ultimaData = pagsMes[pagsMes.length-1].data_pagamento || pagsMes[pagsMes.length-1].data || pagsMes[pagsMes.length-1].created_at;
-        multaInfo = calcularMulta(mens, ultimaData);
+        multaInfo = calcularMulta(mens, ultimaData, mes, ano);
       } else {
-        multaInfo = calcularMulta(mens, new Date().toISOString());
+        multaInfo = calcularMulta(mens, new Date().toISOString(), mes, ano);
       }
       const totalDevido = mens + multaInfo.valor;
       const saldo = Math.max(0, totalDevido - pago);

@@ -376,13 +376,13 @@ async function mostrarLista(){
  const termo=(el("pesquisa").value||"").toLowerCase();
  const anoFiltro=document.getElementById('anoFiltro').value;
  const turmaFiltro=document.getElementById('filtroTurma').value;
- if(!termo.trim()){el("lista").innerHTML="<p style='text-align:center;opacity:.6'>Nenhum aluno selecionado.<br>Pesquise um aluno para ver os seus comprovativos.</p>";return;}
+ if(!termo.trim()&& !turmaFiltro){el("lista").innerHTML="<p style='text-align:center;opacity:.6'>Nenhum aluno selecionado.<br>Pesquise um aluno para ver os seus comprovativos.</p>";return;}
  let html="";
 
- const filtrados=alunos.filter(a=>
+ const filtrados=alunos.filter(a=> (!turmaFiltro||(a.turma||"").includes(turmaFiltro)) && (
   (a.nome||"").toLowerCase().includes(termo) ||
   (a.turma||"").toLowerCase().includes(termo)
- );
+ ));
 
  for(const a of filtrados){
   const listaPagamentos=pagamentos.filter(p=>p.aluno_id==a.id&& (!anoFiltro||p.ano==anoFiltro));

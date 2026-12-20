@@ -407,6 +407,7 @@ async function mostrarLista(){
 
   html+=`
    <div class="aluno">
+   ${a.foto?`<img src="${a.foto}" style="width:120px;height:160px;object-fit:cover;border-radius:8px">`:""}
     <b>${escapar(a.nome)}</b>
     <p class="small">
      Classe: ${escapar(a.turma)}<br>

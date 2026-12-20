@@ -195,7 +195,24 @@ const supabase = window.supabase.createClient(
 SUPABASE_URL,
 SUPABASE_KEY
 );
- 
+ async function cadastrarProfessor(){
+let nome=document.getElementById('profNome').value;
+let contacto=document.getElementById('profContacto').value;
+let disciplina=document.getElementById('profDisciplina').value;
+let file=document.getElementById('profFoto').files[0];
+if(!nome){document.getElementById('msgProf').innerText='Escreve o nome';return;}
+let foto='';
+if(file){
+foto=await new Promise(res=>{
+let r=new FileReader();
+r.onload=()=>res(r.result);
+r.readAsDataURL(file);
+});
+}
+let r2=await supabase.from('professores').insert([{nome:nome,contacto:contacto,disciplina:disciplina,foto:foto}]);
+if(r2.error){document.getElementById('msgProf').innerText='Erro: '+r2.error.message;}
+else{document.getElementById('msgProf').innerText='Professor cadastrado!';}
+}
 let alunos = [];
 let pagamentos = [];
 

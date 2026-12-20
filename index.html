@@ -90,7 +90,8 @@ img{max-width:100%;border-radius:8px}
 
 <label>Contacto do encarregado</label>
 <input id="telefone" type="tel" placeholder="Número de telefone">
-
+<label>Foto do Aluno</label>
+<input id="fotoAluno" type="file" accept="image/*">
 <button class="green" onclick="registarAluno()">Registar Aluno</button>
 <div id="msgAluno"></div>
 </div>
@@ -251,9 +252,19 @@ async function registarAluno(){
   return;
  }
 
- const {error}=await supabase
-  .from("alunos")
-  .insert([{nome,turma,telefone}]);
+ let foto="";
+const ficheiro=el("fotoAluno").files[0];
+if(ficheiro){
+  foto=await new Promise((res)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result);
+    r.readAsDataURL(ficheiro);
+  });
+}
+
+const {data,error}=await supabase
+.from("alunos")
+.insert([{nome,turma,telefone,foto}]);
 
  if(error){
   mensagem("msgAluno",error.message,"err");
@@ -263,7 +274,8 @@ async function registarAluno(){
  el("nome").value="";
  el("turma").value="";
  el("telefone").value="";
-
+ el("fotoAluno").value="";
+ 
  mensagem("msgAluno","Aluno registado com sucesso!","ok");
  await carregarTudo();
 }

@@ -195,35 +195,7 @@ const supabase = window.supabase.createClient(
 SUPABASE_URL,
 SUPABASE_KEY
 );
-async function cadastrarProfessor(){
-  let nome=document.getElementById('profNome').value;
-  let contacto=document.getElementById('profContacto').value;
-  let disciplina=document.getElementById('profDisciplina').value;
-  let file=document.getElementById('profFoto').files[0];
-  if(!nome){ document.getElementById('msgProf').innerText='Escreve o nome'; return; }
-  let foto='';
-  if(file){
-    foto=await new Promise(res=>{
-      let r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(file);
-    });
-  }
-  let {error}=await supabase.from('professores').insert([{nome,contacto,disciplina,foto}]);
-  if(error){ document.getElementById('msgProf').innerText='Erro: '+error.message; }
-  else{
-    document.getElementById('msgProf').innerText='Professor cadastrado!';
-    document.getElementById('profNome').value='';
-    document.getElementById('profContacto').value='';
-    document.getElementById('profDisciplina').value='';
-    document.getElementById('profFoto').value='';
-    carregarProfessores();
-  }
-}
-async function carregarProfessores(){
-  let {data}=await supabase.from('professores').select('*').order('id',{ascending:false});
-  let div=document.getElementById('listaProf');
-  if(!div) return;
-  if(!data||data.length==0){ div.innerHTML='<p>Sem professores ainda.</p>'; return; }
-  div.innerHTML=data.map(p=>'<div style="border:1px solid #ddd;padding:8px;margin:5px 0;border-radius:8px">'+(p.foto?'<img src="'+p.foto+'" style="width:60px;height:60px;object-fit:cover;border-radius
+ 
 let alunos = [];
 let pagamentos = [];
 

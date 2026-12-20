@@ -835,7 +835,7 @@ function enviarComunicado(){
   let m = document.getElementById('comMsg').value;
   if(!t || !m){ alert('Escreve título e mensagem'); return; }
   let lista = JSON.parse(localStorage.getItem('comunicados') || '[]');
-  lista.unshift({titulo:t, para:p, tipo:tp, msg:m, estado:'Pendente'});
+  lista.unshift({titulo:t, para:p, tipo:tp, msg:m, estado:'Pendente', data:new Date().toLocaleString('pt-PT')});
   localStorage.setItem('comunicados', JSON.stringify(lista));
   document.getElementById('comTitulo').value='';
   document.getElementById('comMsg').value='';
@@ -863,7 +863,7 @@ function mostrarComunicados(){
     let cor = c.estado=='Pendente' ? '#f59e0b' : '#16a34a';
     let botao = c.estado=='Pendente' ? '<button onclick="aprovarComunicado('+i+')" style="background:#16a34a;color:white;border:none;padding:6px 10px;border-radius:6px;margin-top:5px;">Aprovar - 1 da Direção</button>' : '';
    botao += ' <button onclick="apagarComunicado('+i+')" style="background:#ef4444;color:white;border:none;padding:6px 10px;border-radius:6px;margin-top:5px;">Apagar</button>';
-    return '<div style="border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0;"><b>'+c.titulo+'</b> - '+c.para+' - '+c.tipo+'<br><span style="color:'+cor+';font-weight:bold;">'+c.estado+'</span><br>'+c.msg+'<br>'+botao+'</div>';
+    return '<div style="border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0;"><b>'+c.titulo+'</b> - '+c.para+' - '+c.tipo+'<br><small>'+(c.data||'')+'</small><br><span style="color:'+cor+';font-weight:bold;">'+c.estado+'</span><br>'+c.msg+'<br>'+botao+'</div>';
   }).join('');
 }
 mostrarComunicados();

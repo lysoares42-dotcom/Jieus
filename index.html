@@ -170,7 +170,20 @@ img{max-width:100%;border-radius:8px}
  <select id="anoFiltro" style="width:100%;padding:8px;border-radius:6px;margin-top:5px"><option value="">Todos os anos</option><option>2025</option><option>2026</option><option selected>2027</option><option>2028</option></select>
 <div id="lista"><p style="text-align:center;opacity:.6">Nenhum aluno selecionado.<br>Pesquise um aluno para ver os seus comprovativos.</p></div>
 </div>
-
+<div class="card">
+<h2>4. Professores</h2>
+<label>Nome do Professor</label>
+<input id="profNome" placeholder="Nome completo">
+<label>Contacto</label>
+<input id="profContacto" placeholder="84... / 82...">
+<label>Disciplina</label>
+<input id="profDisciplina" placeholder="Ex: Matemática, Português">
+<label>Fotografia</label>
+<input id="profFoto" type="file" accept="image/*">
+<button class="green" onclick="cadastrarProfessor()">Cadastrar Professor</button>
+<div id="msgProf"></div>
+<div id="listaProf"></div>
+</div>
 </div>
 
 <script>

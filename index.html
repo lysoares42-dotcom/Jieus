@@ -213,6 +213,21 @@ let r2=await supabase.from('professores').insert([{nome:nome,contacto:contacto,d
 if(r2.error){document.getElementById('msgProf').innerText='Erro: '+r2.error.message;}
 else{document.getElementById('msgProf').innerText='Professor cadastrado!';}
 }
+ async function carregarProfessores(){
+let r=await supabase.from('professores').select('*').order('nome');
+let div=document.getElementById('listaProf');
+if(r.error){div.innerHTML='Erro: '+r.error.message;return;}
+if(!r.data.length){div.innerHTML='Nenhum professor ainda';return;}
+let html='';
+for(let p of r.data){
+html+='<div style="border:1px solid #ddd;padding:8px;margin:5px 0;border-radius:8px">';
+html+='<b>'+p.nome+'</b> - '+p.disciplina+'<br>';
+html+='<small>'+(p.contacto||'')+'</small>';
+html+='</div>';
+}
+div.innerHTML=html;
+}
+carregarProfessores();
 let alunos = [];
 let pagamentos = [];
 

@@ -201,6 +201,8 @@ let contacto=document.getElementById('profContacto').value;
 let disciplina=document.getElementById('profDisciplina').value;
 let file=document.getElementById('profFoto').files[0];
 if(!nome){document.getElementById('msgProf').innerText='Escreve o nome';return;}
+ let check=await supabase.from('professores').select('id').eq('nome',nome).eq('contacto',contacto);
+if(check.data&&check.data.length>0){document.getElementById('msgProf').innerText='Este professor já existe!';return;} 
 let foto='';
 if(file){
 foto=await new Promise(res=>{

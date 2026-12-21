@@ -216,6 +216,11 @@ if(r2.error){document.getElementById('msgProf').innerText='Erro: '+r2.error.mess
 else{
 document.getElementById('msgProf').innerText='Professor cadastrado!';
 carregarProfessores();
+ carregarProfessores();
+document.getElementById('profNome').value='';
+document.getElementById('profContacto').value='';
+document.getElementById('profDisciplina').value='';
+document.getElementById('profFoto').value='';
 }
 }
  async function carregarProfessores(){

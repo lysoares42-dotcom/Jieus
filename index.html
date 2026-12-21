@@ -255,7 +255,7 @@ localStorage.setItem('profLogado',JSON.stringify(r.data));
 document.getElementById('msgLoginProf').innerText='Bem-vindo, '+r.data.nome+'!';
 document.getElementById('painelProf').style.display='block';
 let t=await supabase.from('professor_turmas').select('*').eq('professor_id',r.data.id);
-let lista=t.data.map(x=>'<div style="padding:10px;border:1px solid #ddd;border-radius:8px;margin:5px 0"><b>Turma: '+x.turma+'</b><br><button onclick="alert(\'Presenças - em breve\')">📋 Presenças</button> <button onclick="alert(\'Notas - em breve\')">📝 Notas</button></div>').join('');
+let lista=t.data.map(x=>'<div style="padding:10px;border:1px solid #ddd;border-radius:8px;margin:5px 0"><b>Turma: '+x.turma+'</b><br><button onclick="abrirPresencas(\''+x.turma+'\','+r.data.id+')">📋 Presenças</button> <button onclick="alert(\'Notas - em breve\')">📝 Notas</button></div>').join('');
 document.getElementById('painelProf').innerHTML='<b>Painel do Professor: '+r.data.nome+'</b><br><small>Disciplina: '+r.data.disciplina+'</small><br><br>'+lista;
  }
 let alunos = [];
@@ -535,6 +535,22 @@ supabase.auth.onAuthStateChange((event,session)=>{
   el("status").innerText="Faz login para continuar.";
  }
 });
+ async function abrirPresencas(turma, profId){
+let a=await supabase.from('alunos').select('*').eq('turma',turma);
+let html='<h3>Presenças - '+turma+' - '+new Date().toLocaleDateString()+'</h3>';
+html+=a.data.map(al=>'<div style="padding:8px;border-bottom:1px solid #eee">'+al.nome+' <select id="p_'+al.id+'"><option value="true">✅ Presente</option><option value="false">❌ Falta</option></select></div>').join('');
+html+='<br><button onclick="salvarPresencas(\''+turma+'\','+profId+')">💾 Salvar Presenças</button> <button onclick="location.reload()">⬅ Voltar</button>';
+document.getElementById('painelProf').innerHTML=html;
+window._alunosPres=a.data;
+}
+async function salvarPresencas(turma, profId){
+for(let al of window._alunosPres){
+let v=document.getElementById('p_'+al.id).value==='true';
+await supabase.from('presencas').insert({aluno_id:al.id,turma:turma,presente:v,professor_id:profId});
+}
+alert('Presenças salvas!');
+location.reload();
+}
 </script>
 <!-- RECIBO JIEUS -->
 <div id="reciboModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;overflow:auto;padding:15px;">

@@ -239,11 +239,18 @@ setTimeout(()=>{
 const SUPABASE_URL =
 "https://ppdvbuzygcuhryrtgtzv.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ULX2ZA4uNnPVHhIPG6asAA_PsQrNZoh";
-
-const supabase = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
+let currentUser = null;
+let currentRole = "aluno";
+let currentProfile = null;
+let alunosCache = [];
+let turmaSelecionada = "";
+let notasCache = [];
+let alunoSelecionado = null;
+let turmaSelecionada2 = "";
+let turmaEditando = null;
+let trimestreSelecionado = "T1";
+let materiaSelecionada = "";
+ window.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
  function irNotas(turma, disciplina){
   document.getElementById('notaTurma').value = turma;
   document.getElementById('notaDisciplina').value = disciplina;

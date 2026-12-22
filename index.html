@@ -52,6 +52,16 @@ img{max-width:100%;border-radius:8px}
 
 <body>
 <script>
+ </script>
+
+<script>
+setTimeout(()=>{
+  var s=document.getElementById("status");
+  s.innerText="SUPA:" + typeof window.supabase + " | LOGIN:" + typeof login;
+},3000);
+</script>
+
+<div class="card topo">
 setTimeout(()=>{
   var s=document.getElementById("status");
   if(s && s.innerText.includes("A ligar")) s.innerText="Faz login para continuar.";

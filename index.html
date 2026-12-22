@@ -645,6 +645,21 @@ supabase.auth.onAuthStateChange((event,session)=>{
   el("status").innerText="Faz login para continuar.";
  }
 });
+ // Teste inicial - se não houver sessão, mostra o login
+supabase.auth.getSession().then(({data})=>{
+  if(data.session){
+    mostrarApp(data.session.user);
+  }else{
+    el("status").innerText="Faz login para continuar.";
+  }
+});
+
+// Segurança - se em 3 segundos ainda estiver a ligar, força a mostrar o login
+setTimeout(()=>{
+  if(el("status").innerText.includes("A ligar")){
+    el("status").innerText="Faz login para continuar. (ligação lenta, tenta entrar)";
+  }
+},3000);
  async function abrirPresencas(turma, profId){
 let a=await supabase.from('alunos').select('*').eq('turma',turma);
 let html='<h3>Presenças - '+turma+' - '+new Date().toLocaleDateString()+'</h3>';

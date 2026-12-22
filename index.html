@@ -337,16 +337,36 @@ div.innerHTML=html;
 }
 carregarProfessores();
  async function loginProfessor(){
-let email=document.getElementById('profLoginEmail').value;
-let senha=document.getElementById('profLoginSenha').value;
-let r=await supabase.from('professores').select('*').eq('email',email).eq('senha',senha).eq('ativo',true).single();
-if(r.error||!r.data){document.getElementById('msgLoginProf').innerText='Email ou senha errada';return;}
-localStorage.setItem('profLogado',JSON.stringify(r.data));
-document.getElementById('msgLoginProf').innerText='Bem-vindo, '+r.data.nome+'!';
-document.getElementById('painelProf').style.display='block';
-let t=await supabase.from('professor_turmas').select('*').eq('professor_id',r.data.id);
-let lista=t.data.map(x=>'<div style="padding:10px;border:1px solid #ddd;border-radius:8px;margin:5px 0"><b>Turma: '+x.turma+'</b><br><button onclick="abrirPresencas(\''+x.turma+'\','+r.data.id+')">📋 Presenças</button> <button onclick="irNotas(''+x.turma+'',''+r.data.disciplina+'')"
-document.getElementById('painelProf').innerHTML='<b>Painel do Professor: '+r.data.nome+'</b><br><small>Disciplina: '+r.data.disciplina+'</small><br><br>'+lista;
+  const email = el("profLoginEmail").value.trim();
+  const senha = el("profLoginSenha").value;
+
+  if(!email || !senha){
+    el("msgLoginProf").innerText = "Preenche o email e a senha.";
+    return;
+  }
+
+  const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email, password: senha });
+
+  if(authError){
+    el("msgLoginProf").innerText = "Email ou senha errada.";
+    return;
+  }
+
+  const { data: prof, error } = await supabase.from('professores').select('*').eq('auth_id', authData.user.id).single();
+
+  if(error || !prof){
+    await supabase.auth.signOut();
+    el("msgLoginProf").innerText = "Professor não encontrado.";
+    return;
+  }
+
+  localStorage.setItem('profLogado', JSON.stringify({ id: prof.id, nome: prof.nome }));
+  el("msgLoginProf").innerText = 'Bem-vindo, ' + prof.nome + '!';
+  el("painelProf").style.display = 'block';
+
+  let t = await supabase.from('professor_turmas').select('*').eq('professor_id', prof.id);
+  let lista = t.data.map(x => '<div style="padding:10px;border:1px solid #ddd;border-radius:8px;margin:5px">' + x.turma_id + '</div>').join('');
+  document.getElementById('painelProf').innerHTML = '<b>Painel do Professor: ' + prof.nome + '</b>' + lista;
  }
 let alunos = [];
 let pagamentos = [];

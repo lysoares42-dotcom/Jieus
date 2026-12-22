@@ -192,6 +192,35 @@ img{max-width:100%;border-radius:8px}
 <div id="msgProf"></div>
 <div id="listaProf"></div>
 </div>
+ <div class="card">
+<h2>5. Notas</h2>
+<label>Turma</label>
+<select id="notaTurma" style="width:100%;padding:10px" onchange="carregarNotas()">
+<option>1ª Classe</option>
+<option>2ª Classe</option>
+<option>3ª Classe</option>
+<option>4ª Classe</option>
+<option>5ª Classe</option>
+<option>6ª Classe</option>
+<option>7ª Classe</option>
+</select>
+<label>Disciplina</label>
+<select id="notaDisciplina" style="width:100%;padding:10px" onchange="carregarNotas()">
+<option>Português</option>
+<option>Matemática</option>
+<option>Educação Física</option>
+<option>Inglês</option>
+</select>
+<label>Trimestre</label>
+<select id="notaTrimestre" style="width:100%;padding:10px" onchange="carregarNotas()">
+<option>1º Trimestre</option>
+<option>2º Trimestre</option>
+<option>3º Trimestre</option>
+</select>
+<div id="tabelaNotas" style="overflow-x:auto;margin-top:10px"></div>
+<button class="green" onclick="guardarNotas()">Guardar Notas</button>
+<div id="msgNotas"></div>
+</div>
 </div>
 
 <script>
@@ -203,6 +232,61 @@ const supabase = window.supabase.createClient(
 SUPABASE_URL,
 SUPABASE_KEY
 );
+ async function carregarNotas(){
+  const turma = document.getElementById('notaTurma').value;
+  const disc = document.getElementById('notaDisciplina').value;
+  const trim = document.getElementById('notaTrimestre').value;
+  const {data: alunos} = await supabase.from('alunos').select('*');
+  const filtrados = (alunos||[]).filter(a=>a.turma==turma);
+  const ids = filtrados.map(a=>a.id);
+  let notas = [];
+  if(ids.length){
+    const r = await supabase.from('notas').select('*').eq('disciplina',disc).eq('trimestre',trim).in('aluno_id',ids);
+    notas = r.data||[];
+  }
+  const mapa = {}; notas.forEach(n=>mapa[n.aluno_id]=n);
+  let html = '<table style="width:100%;border-collapse:collapse"><tr><th>Nome</th><th>ACS1</th><th>ACS2</th><th>ACS3</th><th>MAC</th><th>AT</th><th>MT</th></tr>';
+  filtrados.forEach(a=>{
+    const n = mapa[a.id]||{};
+    html += `<tr data-id="${a.id}"><td>${a.nome}</td>
+    <td><input type="number" class="acs1" value="${n.acs1??''}" oninput="calcLinha(this)" style="width:55px"></td>
+    <td><input type="number" class="acs2" value="${n.acs2??''}" oninput="calcLinha(this)" style="width:55px"></td>
+    <td><input type="number" class="acs3" value="${n.acs3??''}" oninput="calcLinha(this)" style="width:55px"></td>
+    <td><input type="number" class="mac" value="${n.mac??''}" readonly style="width:55px;background:#eee"></td>
+    <td><input type="number" class="at" value="${n.at??''}" oninput="calcLinha(this)" style="width:55px"></td>
+    <td><input type="number" class="mt" value="${n.mt??''}" readonly style="width:55px;background:#eee"></td></tr>`;
+  });
+  html += '</table>';
+  document.getElementById('tabelaNotas').innerHTML = html;
+}
+function calcLinha(el){
+  const tr = el.closest('tr');
+  const get = c => tr.querySelector(c).value;
+  const nums = ['.acs1','.acs2','.acs3'].map(get).filter(v=>v!=='').map(Number);
+  const mac = nums.length ? nums.reduce((a,b)=>a+b,0)/nums.length : '';
+  tr.querySelector('.mac').value = mac===''?'':mac.toFixed(1);
+  const at = get('.at');
+  if(mac!=='' && at!=='') tr.querySelector('.mt').value = ((mac+Number(at))/2).toFixed(1);
+  else tr.querySelector('.mt').value = '';
+}
+async function guardarNotas(){
+  const disc = document.getElementById('notaDisciplina').value;
+  const trim = document.getElementById('notaTrimestre').value;
+  const rows = [...document.querySelectorAll('#tabelaNotas tr[data-id]')];
+  const ids = rows.map(r=>r.dataset.id);
+  if(ids.length) await supabase.from('notas').delete().eq('disciplina',disc).eq('trimestre',trim).in('aluno_id',ids);
+  const dados = rows.map(r=>({
+    aluno_id: r.dataset.id, disciplina: disc, trimestre: trim,
+    acs1: r.querySelector('.acs1').value||null,
+    acs2: r.querySelector('.acs2').value||null,
+    acs3: r.querySelector('.acs3').value||null,
+    mac: r.querySelector('.mac').value||null,
+    at: r.querySelector('.at').value||null,
+    mt: r.querySelector('.mt').value||null
+  }));
+  const {error} = await supabase.from('notas').insert(dados);
+  document.getElementById('msgNotas').innerHTML = error ? 'Erro: '+error.message : '<p style="color:green">Notas guardadas!</p>';
+}
  async function cadastrarProfessor(){
 let nome=document.getElementById('profNome').value;
 let contacto=document.getElementById('profContacto').value;

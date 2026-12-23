@@ -84,9 +84,14 @@ img{max-width:100%;border-radius:8px}
 function verificarSistema(){
   var d=document.getElementById('diagnostico');
   d.style.display='block';
-  var jogos=0; try{ jogos=JSON.parse(localStorage.getItem('jogos')||'[]').length; }catch(e){}
-  var users=0; try{ users=JSON.parse(localStorage.getItem('users')||'[]').length; }catch(e){}
-  d.innerHTML='<b>DIAGNÓSTICO:</b><br>Jogos guardados: '+jogos+'<br>Utilizadores: '+users+'<br>LocalStorage: OK<br>Se jogos = 0, o problema é que os jogos não estão a ser guardados.';
+  var chaves = Object.keys(localStorage);
+  var texto = '<b>DIAGNÓSTICO:</b><br>Total chaves: '+chaves.length+'<br>';
+  for(var i=0;i<chaves.length;i++){
+    var v = localStorage.getItem(chaves[i]);
+    texto += chaves[i] + ' = ' + v.substring(0,100) + '<br><br>';
+  }
+  if(chaves.length==0) texto += 'LocalStorage VAZIO - nada guardado!';
+  d.innerHTML = texto;
 }
  </script>
 <div id="app" class="hidden">

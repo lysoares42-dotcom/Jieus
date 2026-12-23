@@ -77,23 +77,86 @@ img{max-width:100%;border-radius:8px}
 <p id="userEmail"></p>
 <button class="gray" onclick="logout()">Terminar sessão</button>
 </div>
- <button onclick="verificarSistema()" style="background:#ff9800">🔍 Verificar Sistema</button>
-<div id="diagnostico" style="background:#fff3cd;padding:12px;border-radius:8px;margin-top:10px;display:none"></div>
+ <!-- ===== VIGILANTE DO SISTEMA ===== -->
+<div id="vigilante" style="background:#fff3cd; border:2px solid #ff9800; border-radius:12px; padding:15px; margin:10px;">
+  <h3 style="margin:0;">👮‍♂️ VIGILANTE DO SISTEMA</h3>
+  <p style="margin:5px 0;">Ele controla tudo e avisa na hora se houver falha.</p>
+  <button onclick="verificarVigilante()" style="background:#ff9800; color:white; border:none; padding:12px 20px; border-radius:8px; font-size:16px; font-weight:bold; width:100%;">🔍 VERIFICAR TUDO AGORA</button>
+  <div id="resultadoVigilante" style="margin-top:10px; white-space:pre-wrap; font-size:14px;"></div>
 </div>
- <script>
-function verificarSistema(){
-  var d=document.getElementById('diagnostico');
-  d.style.display='block';
-  var chaves = Object.keys(localStorage);
-  var texto = '<b>DIAGNÓSTICO:</b><br>Total chaves: '+chaves.length+'<br>';
-  for(var i=0;i<chaves.length;i++){
-    var v = localStorage.getItem(chaves[i]);
-    texto += chaves[i] + ' = ' + v.substring(0,100) + '<br><br>';
-  }
-  if(chaves.length==0) texto += 'LocalStorage VAZIO - nada guardado!';
-  d.innerHTML = texto;
+
+<script>
+async function verificarVigilante(){
+  let out = document.getElementById('resultadoVigilante');
+  let erros = 0;
+  let msg = "=== RELATÓRIO DO VIGILANTE ===\n";
+  msg += "Hora: " + new Date().toLocaleString() + "\n\n";
+
+  // 1. LOGIN
+  try{
+    let prof = localStorage.getItem('profLogado');
+    if(prof){ msg += "✅ LOGIN: OK - " + prof + "\n"; }
+    else { msg += "❌ FALHA: Nenhum professor logado! Vai para o Login.\n"; erros++; }
+  }catch(e){ msg += "❌ FALHA no LOGIN: " + e.message + "\n"; erros++; }
+
+  // 2. ALUNOS
+  try{
+    let alunos = localStorage.getItem('alunos') || localStorage.getItem('students');
+    if(alunos){ let q = JSON.parse(alunos).length; msg += "✅ ALUNOS: OK - " + q + " alunos guardados\n"; }
+    else { msg += "⚠️ AVISO: Alunos não estão no telemóvel, vou ver no Supabase...\n"; }
+  }catch(e){ msg += "❌ FALHA em ALUNOS: " + e.message + "\n"; erros++; }
+
+  // 3. TURMAS
+  try{
+    let turmas = localStorage.getItem('turmas') || localStorage.getItem('classes');
+    if(turmas){ msg += "✅ TURMAS: OK - " + JSON.parse(turmas).length + " turmas\n"; }
+    else { msg += "⚠️ AVISO: Turmas não estão no telemóvel\n"; }
+  }catch(e){ msg += "❌ FALHA em TURMAS: " + e.message + "\n"; erros++; }
+
+  // 4. PAGAMENTOS
+  try{
+    let pag = localStorage.getItem('pagamentos') || localStorage.getItem('payments');
+    if(pag){ msg += "✅ PAGAMENTOS: OK - " + JSON.parse(pag).length + " registos\n"; }
+    else { msg += "⚠️ AVISO: Pagamentos não estão no telemóvel\n"; }
+  }catch(e){ msg += "❌ FALHA em PAGAMENTOS: " + e.message + "\n"; erros++; }
+
+  // 5. NOTAS
+  try{
+    let notas = localStorage.getItem('notas') || localStorage.getItem('grades');
+    if(notas){ msg += "✅ NOTAS: OK - " + JSON.parse(notas).length + " notas\n"; }
+    else { msg += "⚠️ AVISO: Notas não estão no telemóvel\n"; }
+  }catch(e){ msg += "❌ FALHA em NOTAS: " + e.message + "\n"; erros++; }
+
+  // 6. LIGAÇÃO SUPABASE
+  try{
+    if(typeof supabase !== 'undefined' && supabase){
+      let r = await supabase.from('professores').select('id').limit(1);
+      if(r.error){ msg += "❌ FALHA LIGAÇÃO Supabase: " + r.error.message + "\n"; erros++; }
+      else { msg += "✅ LIGAÇÃO Supabase: OK - Está a responder\n"; }
+    } else {
+      msg += "⚠️ AVISO: Supabase não foi encontrado neste ecrã\n";
+    }
+  }catch(e){ msg += "❌ FALHA LIGAÇÃO: " + e.message + "\n"; erros++; }
+
+  // 7. RESUMO FINAL
+  msg += "\n========================\n";
+  if(erros === 0){ msg += "🎉 TUDO OK! Nenhuma falha encontrada."; out.style.background = "#d4edda"; }
+  else { msg += "🚨 ATENÇÃO! Encontrei " + erros + " FALHA(S)! Vê em cima em vermelho."; out.style.background = "#f8d7da"; }
+  out.style.padding = "10px"; out.style.borderRadius = "8px";
+  out.innerText = msg;
 }
- </script>
+
+// Vigilante automático - verifica sozinho quando abres o sistema
+window.addEventListener('load', function(){ setTimeout(verificarVigilante, 2000); });
+
+// Apanha erros que aparecem sozinhos
+window.onerror = function(mensagem, ficheiro, linha){
+  let out = document.getElementById('resultadoVigilante');
+  if(out){ out.innerText = "🚨 FALHA DETETADA AGORA!\nLinha: " + linha + "\nErro: " + mensagem; out.style.background = "#f8d7da"; out.style.padding = "10px"; }
+  return false;
+};
+</script>
+<!-- ===== FIM VIGILANTE ===== -->
 <div id="app" class="hidden">
 
 <div class="card">

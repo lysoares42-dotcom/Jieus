@@ -86,66 +86,46 @@ img{max-width:100%;border-radius:8px}
 </div>
 
 <script>
-async function verificarVigilante(){
+ async function verificarVigilante(){
   let out = document.getElementById('resultadoVigilante');
   let erros = 0;
-  let msg = "=== RELATÓRIO DO VIGILANTE ===\n";
+  let msg = "=== VIGILANTE V2 - RELATÓRIO ===\n";
   msg += "Hora: " + new Date().toLocaleString() + "\n\n";
 
-  // 1. LOGIN
-  try{
-    let prof = localStorage.getItem('profLogado');
-    if(prof){ msg += "✅ LOGIN: OK - " + prof + "\n"; }
-    else { msg += "❌ FALHA: Nenhum professor logado! Vai para o Login.\n"; erros++; }
-  }catch(e){ msg += "❌ FALHA no LOGIN: " + e.message + "\n"; erros++; }
+  let prof = localStorage.getItem('profLogado');
+  if(prof){ msg += "✅ LOGIN: OK - " + prof + "\n"; }
+  else { msg += "❌ FALHA: Nenhum professor logado!\n"; erros++; }
 
-  // 2. ALUNOS
-  try{
-    let alunos = localStorage.getItem('alunos') || localStorage.getItem('students');
-    if(alunos){ let q = JSON.parse(alunos).length; msg += "✅ ALUNOS: OK - " + q + " alunos guardados\n"; }
-    else { msg += "⚠️ AVISO: Alunos não estão no telemóvel, vou ver no Supabase...\n"; }
-  }catch(e){ msg += "❌ FALHA em ALUNOS: " + e.message + "\n"; erros++; }
+  async function contar(tabela, nome){
+    try{
+      if(typeof supabase === 'undefined') return "⚠️ " + nome + ": Supabase não encontrado\n";
+      let r = await supabase.from(tabela).select('id', {count:'exact', head:true});
+      if(r.error) return null;
+      return "✅ " + nome + ": OK - " + r.count + " registos no Supabase\n";
+    }catch(e){ return null; }
+  }
 
-  // 3. TURMAS
-  try{
-    let turmas = localStorage.getItem('turmas') || localStorage.getItem('classes');
-    if(turmas){ msg += "✅ TURMAS: OK - " + JSON.parse(turmas).length + " turmas\n"; }
-    else { msg += "⚠️ AVISO: Turmas não estão no telemóvel\n"; }
-  }catch(e){ msg += "❌ FALHA em TURMAS: " + e.message + "\n"; erros++; }
+  let a = await contar('alunos','ALUNOS') || await contar('students','ALUNOS') || "⚠️ ALUNOS: Não encontrei a tabela alunos\n";
+  msg += a;
+  let t = await contar('turmas','TURMAS') || await contar('classes','TURMAS') || "⚠️ TURMAS: Não encontrei a tabela turmas\n";
+  msg += t;
+  let p = await contar('pagamentos','PAGAMENTOS') || await contar('payments','PAGAMENTOS') || "⚠️ PAGAMENTOS: Não encontrei a tabela pagamentos\n";
+  msg += p;
+  let n = await contar('notas','NOTAS') || await contar('grades','NOTAS') || "⚠️ NOTAS: Não encontrei a tabela notas\n";
+  msg += n;
 
-  // 4. PAGAMENTOS
   try{
-    let pag = localStorage.getItem('pagamentos') || localStorage.getItem('payments');
-    if(pag){ msg += "✅ PAGAMENTOS: OK - " + JSON.parse(pag).length + " registos\n"; }
-    else { msg += "⚠️ AVISO: Pagamentos não estão no telemóvel\n"; }
-  }catch(e){ msg += "❌ FALHA em PAGAMENTOS: " + e.message + "\n"; erros++; }
-
-  // 5. NOTAS
-  try{
-    let notas = localStorage.getItem('notas') || localStorage.getItem('grades');
-    if(notas){ msg += "✅ NOTAS: OK - " + JSON.parse(notas).length + " notas\n"; }
-    else { msg += "⚠️ AVISO: Notas não estão no telemóvel\n"; }
-  }catch(e){ msg += "❌ FALHA em NOTAS: " + e.message + "\n"; erros++; }
-
-  // 6. LIGAÇÃO SUPABASE
-  try{
-    if(typeof supabase !== 'undefined' && supabase){
-      let r = await supabase.from('professores').select('id').limit(1);
-      if(r.error){ msg += "❌ FALHA LIGAÇÃO Supabase: " + r.error.message + "\n"; erros++; }
-      else { msg += "✅ LIGAÇÃO Supabase: OK - Está a responder\n"; }
-    } else {
-      msg += "⚠️ AVISO: Supabase não foi encontrado neste ecrã\n";
-    }
+    let r = await supabase.from('professores').select('id').limit(1);
+    if(r.error){ msg += "❌ FALHA LIGAÇÃO: " + r.error.message + "\n"; erros++; }
+    else { msg += "✅ LIGAÇÃO Supabase: OK\n"; }
   }catch(e){ msg += "❌ FALHA LIGAÇÃO: " + e.message + "\n"; erros++; }
 
-  // 7. RESUMO FINAL
   msg += "\n========================\n";
-  if(erros === 0){ msg += "🎉 TUDO OK! Nenhuma falha encontrada."; out.style.background = "#d4edda"; }
-  else { msg += "🚨 ATENÇÃO! Encontrei " + erros + " FALHA(S)! Vê em cima em vermelho."; out.style.background = "#f8d7da"; }
+  if(erros === 0){ msg += "🎉 TUDO OK! Vigilante V2 - Nenhuma falha."; out.style.background = "#d4edda"; }
+  else { msg += "🚨 ATENÇÃO! " + erros + " FALHA(S)!"; out.style.background = "#f8d7da"; }
   out.style.padding = "10px"; out.style.borderRadius = "8px";
   out.innerText = msg;
 }
-
 // Vigilante automático - verifica sozinho quando abres o sistema
 window.addEventListener('load', function(){ setTimeout(verificarVigilante, 2000); });
 

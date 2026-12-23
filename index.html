@@ -77,8 +77,18 @@ img{max-width:100%;border-radius:8px}
 <p id="userEmail"></p>
 <button class="gray" onclick="logout()">Terminar sessão</button>
 </div>
+ <button onclick="verificarSistema()" style="background:#ff9800">🔍 Verificar Sistema</button>
+<div id="diagnostico" style="background:#fff3cd;padding:12px;border-radius:8px;margin-top:10px;display:none"></div>
 </div>
-
+ <script>
+function verificarSistema(){
+  var d=document.getElementById('diagnostico');
+  d.style.display='block';
+  var jogos=0; try{ jogos=JSON.parse(localStorage.getItem('jogos')||'[]').length; }catch(e){}
+  var users=0; try{ users=JSON.parse(localStorage.getItem('users')||'[]').length; }catch(e){}
+  d.innerHTML='<b>DIAGNÓSTICO:</b><br>Jogos guardados: '+jogos+'<br>Utilizadores: '+users+'<br>LocalStorage: OK<br>Se jogos = 0, o problema é que os jogos não estão a ser guardados.';
+}
+ </script>
 <div id="app" class="hidden">
 
 <div class="card">

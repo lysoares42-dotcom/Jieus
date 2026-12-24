@@ -1169,5 +1169,13 @@ function mostrarComunicados(){
 }
 mostrarComunicados();
 </script>
+ <script>
+['mesDevedor','anoSelect','relAno','comTitulo'].forEach(function(id){
+  var e=document.getElementById(id);
+  if(e){ var caixa=e.closest('div[style]'); if(caixa){caixa.classList.add('adminOnly'); caixa.style.display='none';} }
+});
+var v=document.getElementById('vigilante');
+if(v){v.classList.add('adminOnly'); v.style.display='none';}
+</script>
 </body>
 </html>

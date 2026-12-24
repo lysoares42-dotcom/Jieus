@@ -483,11 +483,18 @@ async function logout(){
  location.reload();
 }
 
-function mostrarApp(user){
+ async function mostrarApp(user){
+ const {data:perfil} = await supabase.from('perfis').select('*').eq('id',user.id).single();
+ if(!perfil || !['secretaria','direcao','fundador'].includes((perfil.funcao||'').toLowerCase())){
+   el("app").classList.add("hidden");
+   document.querySelectorAll('.adminOnly').forEach(x=>x.style.display='none');
+   return;
+ }
  el("loginBox").classList.add("hidden");
  el("userBox").classList.remove("hidden");
  el("app").classList.remove("hidden");
- el("userEmail").innerText="Utilizador: "+user.email;
+ document.querySelectorAll('.adminOnly').forEach(x=>x.style.display='block');
+ el("userEmail").innerText="Utilizador: "+user.email+" ("+perfil.funcao+")";
  el("status").innerHTML='<span class="ok">Ligação estabelecida</span>';
  carregarTudo();
 }

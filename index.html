@@ -429,7 +429,7 @@ carregarProfessores();
   el("painelProf").style.display = 'block';
 
   let t = await supabase.from('professor_turmas').select('*').eq('professor_id', prof.id);
-  let lista = t.data.map(x => '<div style="padding:10px;border:1px solid #ddd;border-radius:8px;margin:5px">' + x.turma + '</div>').join('');
+  let lista = t.data.map(x => '<div style="padding:10px;border:1px solid #ddd;border-radius:8px;margin:5px"><b>' + x.turma + '</b><br><button onclick="abrirPresencas(\'' + x.turma + '\',' + prof.id + ')">Presenças</button> <button onclick="irNotas(\'' + x.turma + '\',\'' + (x.disciplina||'') + '\')">Lançar Notas</button></div>').join('');
   document.getElementById('painelProf').innerHTML = '<b>Painel do Professor: ' + prof.nome + '</b>' + lista;
  }
 let alunos = [];
